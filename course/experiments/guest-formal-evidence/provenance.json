@@ -1,0 +1,25 @@
+{
+  "source_commit": "66e7428bc82326ce324f84a2ae58842d9c21f4ad",
+  "qemu_sha256": "012f274d6ab861f8e7d8c675767b0b727f1160bc9be57785d662f691ed207561",
+  "bios_sha256": "31f5d013f81421ed9fd33208dfa1c3796f9d72bd11c0f939566581ac2f3e97d3",
+  "kernel_bin_sha256": "09c7cf9c94661e2edb4fb92b0dd3cf5e305157fa1529c4ea8f69d3b900920893",
+  "guest_elf_sha256": "ee475337f2e77a1ca38f4f74f09cc5e7e6e57d8c5fdd708a0c11a3e6044d548d",
+  "matrix": {
+    "seeds": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "sessions": 460,
+    "combined_sessions": 920,
+    "qemu_exit": 0,
+    "guest_exit": 0,
+    "elapsed_seconds": 212.28,
+    "user_seconds": 188.42,
+    "sys_seconds": 7.85,
+    "tape_sha256": "984bb96a1ea1efcd1256bf08f0814df78f0f197142d421e3d254945d59988cf5",
+    "uncompressed_serial_sha256": "69fb78b8babb0daf58e7fc9463931a01a7899a5f812f64577616b3d7b404becd"
+  }
+}

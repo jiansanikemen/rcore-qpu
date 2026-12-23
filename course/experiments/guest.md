@@ -1,5 +1,7 @@
 # rCore QPU 负载回放
 
+独立种子和主负载长窗口的追加证据见 [G4 补充实验](guest-formal.md)。
+
 实验在课程补丁 QEMU 7.0.0 的单 hart `virt` 上运行。rCore guest 通过正常的 QPU 提交和结果系统调用访问真实模拟 MMIO 与 PLIC IRQ。Python 预生成输入轨迹，并根据内核记录的接收顺序和派发时刻独立校验策略选择及返回值。
 
 ## 复现
