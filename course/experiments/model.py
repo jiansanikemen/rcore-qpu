@@ -94,7 +94,7 @@ def simulate(trace: Trace, policy: Policy):
     ready = []
     active = None
     finish = None
-    i = busy = 0
+    now = i = busy = 0
     while i < len(jobs) or active is not None:
         now = jobs[i].planned if i < len(jobs) else finish
         if finish is not None and finish <= now:
@@ -119,4 +119,4 @@ def simulate(trace: Trace, policy: Policy):
             active = jobs[chosen.seq]
             finish = now + active.actual_ticks
             busy += max(0, min(finish, cfg["end"]) - max(now, cfg["start"]))
-    yield dict(event="end", overflow=0, busy_cycles=busy)
+    yield dict(event="end", t=max(now, cfg["end"]), overflow=0, busy_cycles=busy)

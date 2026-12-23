@@ -1,0 +1,49 @@
+Windows reference scheduler verification
+2026-12-23T16:53:14.3217165+08:00
+Microsoft Windows NT 10.0.26300.0
+> python -B --version
+Python 3.12.14
+> python -B -m unittest discover -s tests -v
+test_delayed_backend_transitions_clock_and_reap (test_reference.LogAndAnalysisTests.test_delayed_backend_transitions_clock_and_reap) ... ok
+test_pairing_and_ci (test_reference.LogAndAnalysisTests.test_pairing_and_ci) ... ok
+test_pending_and_failure_backend (test_reference.LogAndAnalysisTests.test_pending_and_failure_backend) ... ok
+test_reject_bad_policy_result_overflow_and_truncation (test_reference.LogAndAnalysisTests.test_reject_bad_policy_result_overflow_and_truncation) ... ok
+test_estimate_and_actual_have_different_roles (test_reference.ReferenceTests.test_estimate_and_actual_have_different_roles) ... ok
+test_fixed_seed_and_error_control (test_reference.ReferenceTests.test_fixed_seed_and_error_control) ... ok
+test_hand_fixture_and_window (test_reference.ReferenceTests.test_hand_fixture_and_window) ... ok
+test_invalid_job_timing_and_identity (test_reference.ReferenceTests.test_invalid_job_timing_and_identity) ... ok
+test_overload_and_idle_window (test_reference.ReferenceTests.test_overload_and_idle_window) ... ok
+test_same_length_and_seq_ties (test_reference.ReferenceTests.test_same_length_and_seq_ties) ... ok
+test_starvation_and_drain (test_reference.ReferenceTests.test_starvation_and_drain) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.038s
+
+OK
+> python -B experiment.py generate --case D --capacity 2 --window 6 --out out/verify-a48cb051/starvation.json
+generated 8 jobs, sha256=6821ca246a5cc326f689f7eb3a53376a62eeb1c979772302f27688b0196fc49f
+> python -B experiment.py simulate fixtures/window.json --policy sjf --out out/verify-a48cb051/window.sjf.jsonl
+wrote reference log for sjf
+> python -B experiment.py analyze fixtures/window.json out/verify-a48cb051/window.sjf.jsonl --out out/verify-a48cb051/window.sjf.json
+validated reference log for sjf
+> python -B experiment.py simulate fixtures/window.json --policy fcfs --out out/verify-a48cb051/window.fcfs.jsonl
+wrote reference log for fcfs
+> python -B experiment.py analyze fixtures/window.json out/verify-a48cb051/window.fcfs.jsonl --out out/verify-a48cb051/window.fcfs.json
+validated reference log for fcfs
+> python -B experiment.py pair out/verify-a48cb051/window.fcfs.json out/verify-a48cb051/window.sjf.json --out out/verify-a48cb051/window.paired.json
+paired 1 configurations
+> python -B -c import json,sys; s=json.load(open(sys.argv[1],encoding='utf-8')); print('fixture:', {k:s['workload'][k] for k in ('accepted','rejected','cohort_completed_in_window','completed_after_drain','backlog_at_end')}, 'utilization=',s['utilization']) out/verify-a48cb051/window.sjf.json
+fixture: {'accepted': 1, 'rejected': 3, 'cohort_completed_in_window': 0, 'completed_after_drain': 1, 'backlog_at_end': 2} utilization= 1.0
+> python -B experiment.py sweep --all --seeds 2 --warmup 2 --window 8 --capacity 8 --out out/verify-a48cb051/matrix
+validated 560 reference runs across 56 configurations, 2 seeds each
+> python -B experiment.py sweep --case B --rho 0.95 --long-pct 20 --seeds 10 --out out/verify-a48cb051/paired-b
+validated 50 reference runs across 1 configurations, 10 seeds each
+> python -B -c import json,sys; row,=json.load(open(sys.argv[1],encoding='utf-8')); print('completed samples:',row['samples']); print('under 10000 samples:',row['below_tail_target']); print('clean pair counts:',[(x['baseline'],x['policy'],len(x['clean_seeds'])) for x in row['comparisons']]); print('First comparison workload mean wait per seed:', row['comparisons'][0]['metrics']['workload.wait.mean']) out/verify-a48cb051/paired-b/paired.json
+completed samples: {'aging-1280': 11747, 'aging-320': 11747, 'aging-6400': 11747, 'fcfs': 11747, 'sjf': 11820}
+under 10000 samples: []
+clean pair counts: [('fcfs', 'aging-1280', 5), ('fcfs', 'aging-320', 5), ('fcfs', 'aging-6400', 5), ('fcfs', 'sjf', 5), ('sjf', 'aging-1280', 5), ('sjf', 'aging-320', 5), ('sjf', 'aging-6400', 5)]
+First comparison workload mean wait per seed: {'n': 10, 'mean': -52.90036154534109, 'sd': 27.387882386831123, 'ci95': [-72.49111119371742, -33.30961189696477], 'per_seed': [{'seed': 1, 'delta': -73.2661870503598}, {'seed': 2, 'delta': -39.35945485519551}, {'seed': 3, 'delta': -36.17147856518022}, {'seed': 4, 'delta': -65.53293413173651}, {'seed': 5, 'delta': -72.65726141078812}, {'seed': 6, 'delta': -37.803108808289835}, {'seed': 7, 'delta': -97.15727502102618}, {'seed': 8, 'delta': -18.98438783894835}, {'seed': 9, 'delta': -74.27574171029664}, {'seed': 10, 'delta': -13.795786061589752}], 'clean': {'n': 5, 'mean': -65.72152002255916, 'sd': 28.69617134304471, 'ci95': [-101.34681068897387, -30.09622935614444]}}
+First comparison labels verified from paired.json: aging-1280 vs fcfs
+SJF vs FCFS (selected by policy labels) workload.wait.mean: {"n":10,"mean":-5251.659032006523,"sd":2414.3172581649947,"ci95":[-6978.637566104769,-3524.680497908278],"per_seed":[{"seed":1,"delta":-5773.434799013936},{"seed":2,"delta":-6322.4900759049615},{"seed":3,"delta":-8867.750529131135},{"seed":4,"delta":-2982.2686056458515},{"seed":5,"delta":-2843.724481327801},{"seed":6,"delta":-7950.839977622974},{"seed":7,"delta":-2625.668629100084},{"seed":8,"delta":-5052.844700082169},{"seed":9,"delta":-2527.497382198953},{"seed":10,"delta":-7570.07114003737}],"clean":{"n":5,"mean":-3206.4007596709716,"sd":1047.5309224364619,"ci95":[-4506.8736746022405,-1905.927844739703]}}
+> python -B experiment.py analyze fixtures/window.json fixtures/window.sjf.jsonl --out out/verify-a48cb051/tracked-fixture.json
+validated reference log for sjf
