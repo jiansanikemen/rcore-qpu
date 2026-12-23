@@ -1,19 +1,19 @@
 //! Device tree helpers.
 
-use core::sync::atomic::{AtomicUsize, Ordering};
-use fdt::Fdt;
+use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use fdt::{Fdt, properties::Compatible};
 use log::info;
 
 static CLOCK_FREQ: AtomicUsize = AtomicUsize::new(0);
-static QPU_PRESENT: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
+static QPU_PRESENT: AtomicBool = AtomicBool::new(false);
 
 /// Initializes early device information from the flattened device tree.
 pub(crate) fn init(dtb_pa: usize) {
     let fdt = unsafe { Fdt::from_ptr(dtb_pa as *const u32) }.expect("invalid device tree");
     let qpu_present = fdt
         .find_node("/soc/qpu@10009000")
-        .and_then(|node| node.compatible())
-        .is_some_and(|compatible| compatible.all().any(|name| name == "rcore,course-qpu"));
+        .and_then(|node| node.property::<Compatible>())
+        .is_some_and(|compatible| compatible.compatible_with("rcore,course-qpu"));
     QPU_PRESENT.store(qpu_present, Ordering::Relaxed);
     let cpus = fdt.root().cpus();
     let clock_freq = cpus

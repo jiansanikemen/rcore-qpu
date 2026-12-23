@@ -1,19 +1,36 @@
 use crate::config::KERNEL_HEAP_SIZE;
-use buddy_system_allocator::LockedHeap;
-use core::ptr::addr_of_mut;
+use crate::sync::UPIntrFreeCell;
+use buddy_system_allocator::Heap;
+use core::alloc::{GlobalAlloc, Layout};
+use core::ptr::{self, NonNull, addr_of_mut};
 
+struct KernelAllocator(UPIntrFreeCell<Heap>);
+
+unsafe impl GlobalAlloc for KernelAllocator {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        self.0.exclusive_session(|heap| {
+            heap.alloc(layout).map_or(ptr::null_mut(), NonNull::as_ptr)
+        })
+    }
+
+    unsafe fn dealloc(&self, address: *mut u8, layout: Layout) {
+        self.0.exclusive_session(|heap| {
+            heap.dealloc(unsafe { NonNull::new_unchecked(address) }, layout);
+        });
+    }
+}
+
+// An IRQ can enqueue a runnable thread while interrupting a kernel allocation.
 #[global_allocator]
-static HEAP_ALLOCATOR: LockedHeap = LockedHeap::empty();
+static HEAP_ALLOCATOR: KernelAllocator =
+    KernelAllocator(unsafe { UPIntrFreeCell::new(Heap::empty()) });
 
-/// heap space ([u8; KERNEL_HEAP_SIZE])
 static mut HEAP_SPACE: [u8; KERNEL_HEAP_SIZE] = [0; KERNEL_HEAP_SIZE];
 
 pub fn init_heap() {
-    unsafe {
-        HEAP_ALLOCATOR
-            .lock()
-            .init(addr_of_mut!(HEAP_SPACE) as usize, KERNEL_HEAP_SIZE);
-    }
+    HEAP_ALLOCATOR.0.exclusive_session(|heap| unsafe {
+        heap.init(addr_of_mut!(HEAP_SPACE) as usize, KERNEL_HEAP_SIZE);
+    });
 }
 
 #[allow(unused)]

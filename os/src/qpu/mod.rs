@@ -387,10 +387,12 @@ lazy_static! {
 }
 
 pub fn init(present: bool) -> bool {
+    // Initialize the table before the first timer interrupt, also on plain virt.
+    let mut qpu = QPU.exclusive_access();
     if !present || mmio::version() != 0x0001_0000 || !mmio::reset() {
         return false;
     }
-    QPU.exclusive_access().device = Device::Ready;
+    qpu.device = Device::Ready;
     true
 }
 
