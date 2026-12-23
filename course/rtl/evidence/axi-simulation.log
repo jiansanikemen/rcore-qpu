@@ -1,0 +1,86 @@
+2026-12-23T14:04:57Z
+x86_64
+Icarus Verilog version 12.0 (stable) (v12_0)
+Verilator 5.037 devel rev v5.036-65-g6db599da4
+g++-10 (Ubuntu 10.5.0-1ubuntu1~20.04) 10.5.0
+97107e42e3f0864811c809c8c3b7251af6c971395338f9ea8d58d916f724df95  ./g++-10_10.5.0-1ubuntu1~20.04_amd64.deb
+cb987362235a84e00f13586f84fee48b1a7bd59c8207d86a238b25e7e0843271  ./gcc-10_10.5.0-1ubuntu1~20.04_amd64.deb
+ebe5e967fca32ea5811946180f7822ee749857861eadaa29514e65857ce3b897  ./libgcc-10-dev_10.5.0-1ubuntu1~20.04_amd64.deb
+106ae470c9b34785f1b1ff06fa633d0899c8dd415979055aad8899b949ca2491  ./libstdc++-10-dev_10.5.0-1ubuntu1~20.04_amd64.deb
+7f9222342d3551d063bf651319ec397c39278eeeb9ab5950ae0e8c28ef0af431  ./libstdc++6_10.5.0-1ubuntu1~20.04_amd64.deb
+b58ece9b311c607f84f8a707b79903328aa668458f16b0630b0c42e8a7f11d46  Makefile
+2f275f9fb6bff8e0e09793efe1e38313fc26eb89336cdc4a0457675d2743a54c  qpu_regs.sv
+af2d0489316300fdeeaeb7f3df486c4ede921e2d993a78561286407fa9a6374a  tb_qpu_regs.sv
+d7bc5155376fb90ba15989618be48be1df9207646255396bf455c69060a8926a  verilator_qpu.cpp
+5004708595027862d993051a294e4f17a1d6a351085b8805821140b205f049aa  vectors.txt
+e849c98bcaa934074922502ff995534cf33561527723c7b350c4ae4ba732508c  qpu_axi_lite.sv
+76982d74bed4801b26914f318b92cecf29e9800cd86c99eb1e10629851b4979e  tb_qpu_axi_lite.sv
+nice -n 15 make -j1 lint test CXX="<isolated GCC 10 with C++20 coroutine flags>"
+verilator --lint-only -Wall --top-module qpu_axi_lite qpu_regs.sv qpu_axi_lite.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.037 devel rev v5.036-65-g6db599da4
+- Verilator: Built from 0.043 MB sources in 3 modules, into 0.035 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.019 s (elab=0.001, cvt=0.008, bld=0.000); cpu 0.019 s on 1 threads; alloced 9.590 MB
+mkdir -p build
+iverilog -g2012 -Wall -s tb_qpu_regs -o build/tb_qpu_regs.vvp qpu_regs.sv tb_qpu_regs.sv
+vvp build/tb_qpu_regs.vvp "+vectors=vectors.txt" +wave=build/iverilog.vcd
+VCD info: dumpfile build/iverilog.vcd opened for output.
+PASS vectors: 175 operations, 127 checks
+PASS clock edges and write strobes: 26 checks
+PASS counter carry and wrap: 8 checks
+PASS Icarus RTL: 161 checks
+tb_qpu_regs.sv:212: $finish called at 981000 (1ps)
+verilator --cc --exe --build -j 1 -Wall --trace --top-module qpu_regs \
+    --Mdir build/obj_dir qpu_regs.sv "<rtl-workdir>/verilator_qpu.cpp"
+make[1]: Entering directory '<rtl-workdir>/build/obj_dir'
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -Os  -c -o verilator_qpu.o <rtl-workdir>/verilator_qpu.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -c -o verilated_vcd_c.o /usr/local/share/verilator/include/verilated_vcd_c.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -c -o verilated_threads.o /usr/local/share/verilator/include/verilated_threads.cpp
+python3 /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vqpu_regs.cpp Vqpu_regs___024root__DepSet_hc322da1e__0.cpp Vqpu_regs___024root__DepSet_hb3e3814f__0.cpp Vqpu_regs__Trace__0.cpp Vqpu_regs___024root__Slow.cpp Vqpu_regs___024root__DepSet_hc322da1e__0__Slow.cpp Vqpu_regs___024root__DepSet_hb3e3814f__0__Slow.cpp Vqpu_regs__Syms.cpp Vqpu_regs__Trace__0__Slow.cpp Vqpu_regs__TraceDecls__0__Slow.cpp > Vqpu_regs__ALL.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -c -o Vqpu_regs__ALL.o Vqpu_regs__ALL.cpp
+echo "" > Vqpu_regs__ALL.verilator_deplist.tmp
+g++    verilator_qpu.o verilated.o verilated_vcd_c.o verilated_threads.o Vqpu_regs__ALL.a    -pthread -lpthread -latomic   -o Vqpu_regs
+rm Vqpu_regs__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '<rtl-workdir>/build/obj_dir'
+- V e r i l a t i o n   R e p o r t: Verilator 5.037 devel rev v5.036-65-g6db599da4
+- Verilator: Built from 0.026 MB sources in 2 modules, into 0.063 MB in 10 C++ files needing 0.000 MB
+- Verilator: Walltime 11.019 s (elab=0.001, cvt=0.007, bld=11.002); cpu 0.017 s on 1 threads; alloced 9.469 MB
+build/obj_dir/Vqpu_regs "vectors.txt" build/verilator.vcd
+PASS Verilator RTL vectors: 175 operations, 127 checks
+iverilog -g2012 -Wall -s tb_qpu_axi_lite -o build/tb_qpu_axi_lite.vvp qpu_regs.sv qpu_axi_lite.sv tb_qpu_axi_lite.sv
+vvp build/tb_qpu_axi_lite.vvp "+vectors=vectors.txt" +wave=build/axi-iverilog.vcd
+VCD info: dumpfile build/axi-iverilog.vcd opened for output.
+PASS AXI shared protocol vectors: 175 operations, 495 checks
+PASS AXI channel ordering, stalls, strobes, IRQ and reset: 121 checks
+tb_qpu_axi_lite.sv:303: $finish called at 4664000 (1ps)
+verilator --binary --timing -j 1 -Wall --trace --top-module tb_qpu_axi_lite \
+    --Mdir build/obj_axi qpu_regs.sv qpu_axi_lite.sv tb_qpu_axi_lite.sv
+make[1]: Entering directory '<rtl-workdir>/build/obj_axi'
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT    -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT    -c -o verilated_vcd_c.o /usr/local/share/verilator/include/verilated_vcd_c.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT    -c -o verilated_timing.o /usr/local/share/verilator/include/verilated_timing.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT    -c -o verilated_threads.o /usr/local/share/verilator/include/verilated_threads.cpp
+python3 /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtb_qpu_axi_lite.cpp Vtb_qpu_axi_lite___024root__DepSet_h8a00d62a__0.cpp Vtb_qpu_axi_lite___024root__DepSet_hcd36146d__0.cpp Vtb_qpu_axi_lite__main.cpp Vtb_qpu_axi_lite__Trace__0.cpp Vtb_qpu_axi_lite__ConstPool_0.cpp Vtb_qpu_axi_lite___024root__Slow.cpp Vtb_qpu_axi_lite___024root__DepSet_h8a00d62a__0__Slow.cpp Vtb_qpu_axi_lite___024root__DepSet_hcd36146d__0__Slow.cpp Vtb_qpu_axi_lite__Syms.cpp Vtb_qpu_axi_lite__Trace__0__Slow.cpp Vtb_qpu_axi_lite__TraceDecls__0__Slow.cpp > Vtb_qpu_axi_lite__ALL.cpp
+<server-scratch>/compiler/root/usr/bin/g++-10 -B<server-scratch>/compiler/root/usr/lib/gcc/x86_64-linux-gnu/10/ -std=c++20 -fcoroutines -static-libstdc++ -Os  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT    -c -o Vtb_qpu_axi_lite__ALL.o Vtb_qpu_axi_lite__ALL.cpp
+echo "" > Vtb_qpu_axi_lite__ALL.verilator_deplist.tmp
+g++    verilated.o verilated_vcd_c.o verilated_timing.o verilated_threads.o Vtb_qpu_axi_lite__ALL.a    -pthread -lpthread -latomic   -o Vtb_qpu_axi_lite
+rm Vtb_qpu_axi_lite__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '<rtl-workdir>/build/obj_axi'
+- V e r i l a t i o n   R e p o r t: Verilator 5.037 devel rev v5.036-65-g6db599da4
+- Verilator: Built from 0.075 MB sources in 4 modules, into 0.469 MB in 12 C++ files needing 0.003 MB
+- Verilator: Walltime 15.338 s (elab=0.003, cvt=0.041, bld=15.268); cpu 0.069 s on 1 threads; alloced 12.797 MB
+build/obj_axi/Vtb_qpu_axi_lite "+vectors=vectors.txt" +wave=build/axi-verilator.vcd
+PASS AXI shared protocol vectors: 175 operations, 495 checks
+PASS AXI channel ordering, stalls, strobes, IRQ and reset: 121 checks
+- tb_qpu_axi_lite.sv:303: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.037 devel
+- Verilator: $finish at 5us; walltime 0.032 s; speed 330.536 us/s
+- Verilator: cpu 0.014 s on 1 threads; alloced 505 MB
+06a11c9a6ce0bc8cb37e17ed521e0cdced5318d233b3b0c813e9b33cdbca383b  build/axi-iverilog.vcd
+d15beeca5a615dab654e559f895681be0bf83ecefbda2f40dc951d855c3b8f3d  build/axi-verilator.vcd
+
+Negative control: change the expected RESULT from 448833bb to 448833ba.
+Icarus exit 1
+FATAL: tb_qpu_axi_lite.sv:34: R expected 448833ba, got 448833bb (valid 1, resp 00) at 2106000
+Verilator exit 134
+[2106000] %Fatal: tb_qpu_axi_lite.sv:34: Assertion failed in tb_qpu_axi_lite.require: R expected 448833ba, got 448833bb (valid 1, resp 00) at 2106000
