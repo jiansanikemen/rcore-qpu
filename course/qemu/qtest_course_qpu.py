@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import socket
+from string import hexdigits
 import subprocess
 import tempfile
 import time
@@ -109,6 +110,53 @@ class Virt:
         self.check(BUSY_LO, value & 0xFFFFFFFF)
         self.check(BUSY_HI, value >> 32)
 
+
+def read_vectors(path):
+    vectors = []
+    for line_no, line in enumerate(path.read_text(encoding="ascii").splitlines(), 1):
+        fields = line.split()
+        if not fields or fields[0].startswith("#"):
+            continue
+        where = f"{path}:{line_no}"
+        if len(fields) != 3 or fields[0] not in {"P", "W", "R", "T", "I"}:
+            raise ValueError(f"{where}: expected P, W, R, T or I and two operands")
+        op, first, second = fields
+        if any(len(word) > 8 or any(c not in hexdigits for c in word)
+               for word in (first, second)):
+            raise ValueError(f"{where}: expected unsigned 32-bit hex operands")
+        addr, value = int(first, 16), int(second, 16)
+        if (op in {"P", "T", "I"} and addr != 0 or
+                op == "P" and value != 0 or op == "I" and value not in (0, 1)):
+            raise ValueError(f"{where}: invalid {op} operands")
+        if op in {"W", "R"} and addr > 0xFFC:
+            raise ValueError(f"{where}: 32-bit MMIO access crosses the QPU page")
+        vectors.append((where, op, addr, value))
+    if not any(op in {"R", "I"} for _, op, _, _ in vectors):
+        raise ValueError(f"{path}: no checks in vector file")
+    return vectors
+
+
+def replay_vectors(virt, vectors):
+    checks = 0
+    for where, op, addr, value in vectors:
+        try:
+            if op == "P":
+                virt.qmp_cmd("system_reset", event="RESET")
+            elif op == "W":
+                virt.write(addr, value)
+            elif op == "R":
+                virt.check(addr, value)
+                checks += 1
+            elif op == "T":
+                virt.step(value * TICK_NS)
+            elif op == "I":
+                # Without claiming on this fresh controller context, the
+                # SiFive PLIC pending bit follows the QPU input line.
+                virt.pending(value)
+                checks += 1
+        except (AssertionError, RuntimeError, OSError) as exc:
+            raise RuntimeError(f"{where}: {op} {addr:x} {value:x}: {exc}") from exc
+    return len(vectors), checks
 
 def test(virt):
     v = virt
@@ -273,7 +321,16 @@ def test(virt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("qemu", type=Path, help="patched qemu-system-riscv64")
+    parser.add_argument(
+        "--vectors", type=Path,
+        default=Path(__file__).resolve().parent.parent / "rtl" / "vectors.txt",
+        help="shared RTL vector file (default: course/rtl/vectors.txt)",
+    )
     args = parser.parse_args()
+    try:
+        vectors = read_vectors(args.vectors)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
     qemu = args.qemu.resolve(strict=True)
     subprocess.run([qemu, "--version"], check=True)
     with tempfile.TemporaryDirectory(prefix="qpu-") as temp:
@@ -291,7 +348,11 @@ def main():
                     qm_conn = stack.enter_context(connect(qmp, process))
                     qt_stream = stack.enter_context(qt_conn.makefile("rwb", 0))
                     qm_stream = stack.enter_context(qm_conn.makefile("rwb", 0))
-                    test(Virt(qt_stream, qm_stream))
+                    virt = Virt(qt_stream, qm_stream)
+                    operations, checks = replay_vectors(virt, vectors)
+                    print(f"PASS shared vectors: {operations} operations, {checks} checks")
+                    virt.qmp_cmd("system_reset", event="RESET")
+                    test(virt)
             except Exception:
                 print(log.read_text(errors="replace"), flush=True)
                 raise

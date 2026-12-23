@@ -31,6 +31,20 @@ PASS same virtual instant: RESET before callback suppresses final tick
 PASS terminal errors, timer range, counter carry, IRQ gating and platform reset
 ```
 
+## 共享 RTL 向量回放
+
+输入从 `a602806:course/rtl/vectors.txt` 提取。Git blob 为 `eeba4139aa9fa5a219467752bdca7f3004aab2ef`，提取副本的 `git hash-object` 与该值一致。向量包含 37 次写入、109 次读值检查、9 次推进时间、18 次 IRQ 检查及 2 次平台复位。
+
+使用新增的 Python 向量解析器和回放函数，连接由已应用补丁的 C 设备逻辑编译成的本地测试库。GCC 命令为 `gcc -std=c11 -Wall -Wextra -Werror -shared vector-native.c -o vector-native.dll`，缓存中的 `vector-native.py` 通过相同的解析与调度函数调用 C 核心。该次运行用宿主测试桩提供时钟、定时器和 IRQ，未启动 QEMU。
+
+```text
+PASS actual QPU C core with host stubs: 175 operations, 127 checks
+PASS mismatch reports course\qemu\.cache\vectors-a602806.txt:6
+PASS rejects empty, malformed and out-of-page vectors
+```
+
+共享向量适配后的 QTest 脚本 SHA-256 为 `ade16c00663e083f9399ab0ae1cb8ec8b28d8fda5917e7d4f3570a36426d26df`。本次 `--help` 和宿主回放命令均退出 0，真实 QEMU 进程回放仍待执行。
+
 ## 待验证
 
 尚未使用 QEMU 构建目录编译或链接设备，未在真实 QEMU 进程中运行 QTest。记录时 `feat/toolchain` 的最新提交为 `7e77e49`，文档中的基线运行仍待完成，Windows 上没有可用的补丁版 QEMU。需要工具链基线交接后运行 [构建与测试命令](../qemu/README.md)，采集 QEMU 版本、命令、完整输出与退出码。真实 MMIO、设备树、PLIC 走线及 rCore ISR 端到端状态仍待实测。

@@ -43,6 +43,17 @@ python3 course/qemu/qtest_course_qpu.py \
 
 传入工具链组提供的补丁版二进制路径亦可。脚本启动真实 QEMU 进程，以本地 Unix 套接字向 QTest 发送访存和时钟命令，以 QMP 请求整机复位。覆盖无效命令、地址、访问宽度和对齐、任务参数锁存、完成前后边界、错误码、IRQ 屏蔽、PLIC S 模式 claim 与 complete、零延时、ACK 和两类复位、最大任务时长及 BUSY 计数跨 32 位。退出码为 0 时全部断言通过。设备线是否送达 PLIC 通过 pending 和 claim 观测。rCore ISR 和系统调用还需端到端测试。检查记录见 [验证证据](../docs/qemu-validation.md)。
 
+QTest 默认直接读取同一检出的 `course/rtl/vectors.txt`。独立设备分支可以从已验收的版本提取向量，并通过 `--vectors` 传入。
+
+```sh
+vectors=$(mktemp)
+git show a602806:course/rtl/vectors.txt > "$vectors"
+python3 course/qemu/qtest_course_qpu.py --vectors "$vectors" \
+    "$HOME/ecnu-rcore-qpu/build/qemu-system-riscv64" 2>&1 | tee qemu-qpu-qtest.log
+```
+
+向量中的读写使用 32 位 QTest 访存，逻辑 tick 乘以 1000 ns 后推进虚拟时间，平台复位使用 QMP。IRQ 检查读取尚未 claim 的 PLIC 源 12 挂起位。固定向量包含 175 条操作和 127 项检查。回放结束后脚本执行整机复位，再进行 QEMU 专项测试。向量不符时错误消息包含文件、行号和操作。
+
 ## 虚拟时间与复位
 
 START 起每满 1000 ns 虚拟时间经历一个设备周期。设备用一个虚拟定时器派发完成事件。BUSY 期间读计数器会加上已过去的整周期，完成回调同时累计最后一拍、公布结果和置位挂起。长时长只调度一次完成回调。整机暂停时设备时钟随 QEMU 虚拟时间暂停。
