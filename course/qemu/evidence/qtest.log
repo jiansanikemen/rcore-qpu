@@ -1,0 +1,8 @@
+QEMU emulator version 7.0.0
+Copyright (c) 2003-2022 Fabrice Bellard and the QEMU Project developers
+PASS shared vectors: 175 operations, 127 checks
+PASS invalid commands, offsets, widths and read-only writes
+PASS exact completion deadline, frozen parameters, level IRQ and PLIC ACK
+PASS zero-delay error and RESET cancellation one ns before completion
+PASS maximum delay and BUSY counter carry into upper word
+PASS platform reset clears IRQ enable, timer and BUSY counter
