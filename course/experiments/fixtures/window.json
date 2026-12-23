@@ -1,0 +1,13 @@
+{
+  "config": {"case": "hand-window", "seed": 1, "capacity": 2, "s0": 1,
+             "start": 2, "end": 7, "wait_limit": 3},
+  "jobs": [
+    {"id": 1, "owner": 1, "planned": 0, "kind": "placeholder", "estimated_ticks": 4, "actual_ticks": 4, "seed": 7},
+    {"id": 2, "owner": 1, "planned": 1, "kind": "long", "estimated_ticks": 2, "actual_ticks": 7, "seed": 7},
+    {"id": 3, "owner": 2, "planned": 1, "kind": "short", "estimated_ticks": 1, "actual_ticks": 2, "seed": 7},
+    {"id": 4, "owner": 2, "planned": 2, "kind": "short", "estimated_ticks": 1, "actual_ticks": 1, "seed": 7},
+    {"id": 5, "owner": 2, "planned": 4, "kind": "short", "estimated_ticks": 1, "actual_ticks": 1, "seed": 7},
+    {"id": 6, "owner": 1, "planned": 5, "kind": "short", "estimated_ticks": 1, "actual_ticks": 1, "seed": 7},
+    {"id": 7, "owner": 2, "planned": 6, "kind": "short", "estimated_ticks": 1, "actual_ticks": 1, "seed": 7}
+  ]
+}
