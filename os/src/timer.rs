@@ -60,6 +60,7 @@ pub fn add_timer(expire_ms: usize, task: Arc<TaskControlBlock>) {
 }
 
 pub fn check_timer() {
+    crate::qpu::check_timeout();
     let current_ms = get_time_ms();
     TIMERS.exclusive_session(|timers| {
         while let Some(timer) = timers.peek() {

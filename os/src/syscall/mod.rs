@@ -38,6 +38,7 @@ mod gui;
 mod input;
 mod net;
 mod process;
+mod qpu;
 mod sync;
 mod thread;
 
@@ -85,6 +86,7 @@ pub fn syscall(syscall_id: usize, args: [usize; 3]) -> isize {
         SYSCALL_FRAMEBUFFER_FLUSH => sys_framebuffer_flush(),
         SYSCALL_EVENT_GET => sys_event_get(),
         SYSCALL_KEY_PRESSED => sys_key_pressed(),
+        crate::qpu_abi::SUBMIT..=crate::qpu_abi::TEST_DROP_IRQ => qpu::sys_qpu(syscall_id, args),
         _ => panic!("Unsupported syscall_id: {}", syscall_id),
     }
 }

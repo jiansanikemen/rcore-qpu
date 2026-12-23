@@ -1,0 +1,365 @@
+{
+  "source": "qemu",
+  "trace": "14b1d8b14c5fd3b7b676e95c754ac4f1ba5f54366b27b04e4f7c9c8059f19b8e",
+  "policy": "aging-500000",
+  "config": {
+    "case": "kernel-ordering",
+    "seed": 1,
+    "capacity": 8,
+    "s0": 1000,
+    "start": 0,
+    "end": 500000,
+    "wait_limit": 500000
+  },
+  "clock": {
+    "host_hz": 10000000,
+    "device_hz": 1000000,
+    "units_per_tick": 10
+  },
+  "environment": "qemu-7.0.0-virt-single-hart",
+  "overflow": 0,
+  "window_seconds": 0.5,
+  "busy_cycles": 185500,
+  "utilization": 0.371,
+  "throughput": 8.0,
+  "throughput_per_tick": 8e-06,
+  "groups": {
+    "all": {
+      "planned": 4,
+      "submitted": 4,
+      "acceptance_lag": {
+        "n": 4,
+        "mean": 227.075,
+        "p95": 343.4,
+        "p99": 343.4,
+        "max": 343.4
+      },
+      "accepted": 4,
+      "rejected": 0,
+      "rejection_reasons": {},
+      "reject_rate": 0.0,
+      "completed_in_window": 4,
+      "cohort_completed_in_window": 4,
+      "completed_after_drain": 4,
+      "failed_after_drain": 0,
+      "unresolved_after_drain": 0,
+      "unfinished_at_end": 0,
+      "unfinished_rate": 0.0,
+      "backlog_at_end": 0,
+      "waiting_at_end": 0,
+      "wait": {
+        "n": 4,
+        "mean": 135729.975,
+        "p95": 181650.5,
+        "p99": 181650.5,
+        "max": 181650.5
+      },
+      "wait_at_end": {
+        "n": 4,
+        "mean": 135729.975,
+        "p95": 181650.5,
+        "p99": 181650.5,
+        "max": 181650.5
+      },
+      "wait_at_least_limit_at_end_rate": 0.0,
+      "wait_at_least_limit_observed_rate": 0.0,
+      "turnaround": {
+        "n": 4,
+        "mean": 182217.94999999998,
+        "p95": 185747.9,
+        "p99": 185747.9,
+        "max": 185747.9
+      },
+      "user_latency": {
+        "n": 4,
+        "mean": 182353.825,
+        "p95": 185847.4,
+        "p99": 185847.4,
+        "max": 185847.4
+      },
+      "slowdown": {
+        "n": 4,
+        "mean": 148.01588513888888,
+        "p95": 363.4226,
+        "p99": 363.4226,
+        "max": 363.4226
+      }
+    },
+    "short": {
+      "planned": 1,
+      "submitted": 1,
+      "acceptance_lag": {
+        "n": 1,
+        "mean": 343.4,
+        "p95": 343.4,
+        "p99": 343.4,
+        "max": 343.4
+      },
+      "accepted": 1,
+      "rejected": 0,
+      "rejection_reasons": {},
+      "reject_rate": 0.0,
+      "completed_in_window": 1,
+      "cohort_completed_in_window": 1,
+      "completed_after_drain": 1,
+      "failed_after_drain": 0,
+      "unresolved_after_drain": 0,
+      "unfinished_at_end": 0,
+      "unfinished_rate": 0.0,
+      "backlog_at_end": 0,
+      "waiting_at_end": 0,
+      "wait": {
+        "n": 1,
+        "mean": 181650.5,
+        "p95": 181650.5,
+        "p99": 181650.5,
+        "max": 181650.5
+      },
+      "wait_at_end": {
+        "n": 1,
+        "mean": 181650.5,
+        "p95": 181650.5,
+        "p99": 181650.5,
+        "max": 181650.5
+      },
+      "wait_at_least_limit_at_end_rate": 0.0,
+      "wait_at_least_limit_observed_rate": 0.0,
+      "turnaround": {
+        "n": 1,
+        "mean": 185747.9,
+        "p95": 185747.9,
+        "p99": 185747.9,
+        "max": 185747.9
+      },
+      "user_latency": {
+        "n": 1,
+        "mean": 185847.4,
+        "p95": 185847.4,
+        "p99": 185847.4,
+        "max": 185847.4
+      },
+      "slowdown": {
+        "n": 1,
+        "mean": 46.436975,
+        "p95": 46.436975,
+        "p99": 46.436975,
+        "max": 46.436975
+      }
+    },
+    "long": {
+      "planned": 2,
+      "submitted": 2,
+      "acceptance_lag": {
+        "n": 2,
+        "mean": 236.79999999999998,
+        "p95": 272.9,
+        "p99": 272.9,
+        "max": 272.9
+      },
+      "accepted": 2,
+      "rejected": 0,
+      "rejection_reasons": {},
+      "reject_rate": 0.0,
+      "completed_in_window": 2,
+      "cohort_completed_in_window": 2,
+      "completed_after_drain": 2,
+      "failed_after_drain": 0,
+      "unresolved_after_drain": 0,
+      "unfinished_at_end": 0,
+      "unfinished_rate": 0.0,
+      "backlog_at_end": 0,
+      "waiting_at_end": 0,
+      "wait": {
+        "n": 2,
+        "mean": 180630.2,
+        "p95": 181141.8,
+        "p99": 181141.8,
+        "max": 181141.8
+      },
+      "wait_at_end": {
+        "n": 2,
+        "mean": 180630.2,
+        "p95": 181141.8,
+        "p99": 181141.8,
+        "max": 181141.8
+      },
+      "wait_at_least_limit_at_end_rate": 0.0,
+      "wait_at_least_limit_observed_rate": 0.0,
+      "turnaround": {
+        "n": 2,
+        "mean": 181457.05,
+        "p95": 181711.3,
+        "p99": 181711.3,
+        "max": 181711.3
+      },
+      "user_latency": {
+        "n": 2,
+        "mean": 181593.59999999998,
+        "p95": 181842.3,
+        "p99": 181842.3,
+        "max": 181842.3
+      },
+      "slowdown": {
+        "n": 2,
+        "mean": 272.3127,
+        "p95": 363.4226,
+        "p99": 363.4226,
+        "max": 363.4226
+      }
+    },
+    "placeholder": {
+      "planned": 1,
+      "submitted": 1,
+      "acceptance_lag": {
+        "n": 1,
+        "mean": 91.3,
+        "p95": 91.3,
+        "p99": 91.3,
+        "max": 91.3
+      },
+      "accepted": 1,
+      "rejected": 0,
+      "rejection_reasons": {},
+      "reject_rate": 0.0,
+      "completed_in_window": 1,
+      "cohort_completed_in_window": 1,
+      "completed_after_drain": 1,
+      "failed_after_drain": 0,
+      "unresolved_after_drain": 0,
+      "unfinished_at_end": 0,
+      "unfinished_rate": 0.0,
+      "backlog_at_end": 0,
+      "waiting_at_end": 0,
+      "wait": {
+        "n": 1,
+        "mean": 9.0,
+        "p95": 9.0,
+        "p99": 9.0,
+        "max": 9.0
+      },
+      "wait_at_end": {
+        "n": 1,
+        "mean": 9.0,
+        "p95": 9.0,
+        "p99": 9.0,
+        "max": 9.0
+      },
+      "wait_at_least_limit_at_end_rate": 0.0,
+      "wait_at_least_limit_observed_rate": 0.0,
+      "turnaround": {
+        "n": 1,
+        "mean": 180209.8,
+        "p95": 180209.8,
+        "p99": 180209.8,
+        "max": 180209.8
+      },
+      "user_latency": {
+        "n": 1,
+        "mean": 180380.7,
+        "p95": 180380.7,
+        "p99": 180380.7,
+        "max": 180380.7
+      },
+      "slowdown": {
+        "n": 1,
+        "mean": 1.0011655555555556,
+        "p95": 1.0011655555555556,
+        "p99": 1.0011655555555556,
+        "max": 1.0011655555555556
+      }
+    }
+  },
+  "workload": {
+    "planned": 3,
+    "submitted": 3,
+    "acceptance_lag": {
+      "n": 3,
+      "mean": 272.3333333333333,
+      "p95": 343.4,
+      "p99": 343.4,
+      "max": 343.4
+    },
+    "accepted": 3,
+    "rejected": 0,
+    "rejection_reasons": {},
+    "reject_rate": 0.0,
+    "completed_in_window": 3,
+    "cohort_completed_in_window": 3,
+    "completed_after_drain": 3,
+    "failed_after_drain": 0,
+    "unresolved_after_drain": 0,
+    "unfinished_at_end": 0,
+    "unfinished_rate": 0.0,
+    "backlog_at_end": 0,
+    "waiting_at_end": 0,
+    "wait": {
+      "n": 3,
+      "mean": 180970.3,
+      "p95": 181650.5,
+      "p99": 181650.5,
+      "max": 181650.5
+    },
+    "wait_at_end": {
+      "n": 3,
+      "mean": 180970.3,
+      "p95": 181650.5,
+      "p99": 181650.5,
+      "max": 181650.5
+    },
+    "wait_at_least_limit_at_end_rate": 0.0,
+    "wait_at_least_limit_observed_rate": 0.0,
+    "turnaround": {
+      "n": 3,
+      "mean": 182887.3333333333,
+      "p95": 185747.9,
+      "p99": 185747.9,
+      "max": 185747.9
+    },
+    "user_latency": {
+      "n": 3,
+      "mean": 183011.53333333333,
+      "p95": 185847.4,
+      "p99": 185847.4,
+      "max": 185847.4
+    },
+    "slowdown": {
+      "n": 3,
+      "mean": 197.02079166666667,
+      "p95": 363.4226,
+      "p99": 363.4226,
+      "max": 363.4226
+    }
+  },
+  "overhead": {
+    "submit_ticks": {
+      "n": 4,
+      "mean": 19.875,
+      "p95": 23.4,
+      "p99": 23.4,
+      "max": 23.4
+    },
+    "select_ticks": {
+      "n": 4,
+      "mean": 10.25,
+      "p95": 24.7,
+      "p99": 24.7,
+      "max": 24.7
+    },
+    "isr_ticks": {
+      "n": 4,
+      "mean": 10.8,
+      "p95": 14.2,
+      "p99": 14.2,
+      "max": 14.2
+    },
+    "notify_ticks": {
+      "n": 0,
+      "mean": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    }
+  },
+  "cpu_poll_fraction": null,
+  "clean": true
+}
