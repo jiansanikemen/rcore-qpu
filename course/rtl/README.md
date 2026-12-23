@@ -41,3 +41,9 @@ make -C course/rtl lint test
 | `I 0 level` | 检查 IRQ 电平，值为 0 或 1 |
 
 命令按顺序执行，只有 T 推进逻辑时间。QEMU 适配器可以根据其设备频率将 T 换成受控的虚拟时钟步进，W 和 R 使用 MMIO，I 采样设备中断线。当前两套 RTL 仿真均已消费该向量，QEMU 对同一文件的回放待联调。Icarus 还运行 RTL 专用场景，覆盖同拍写入、部分写选通、时钟停步、计数器进位和 64 位回绕。进位和回绕用 testbench 预置计数器后再经正常 tick 和寄存器接口检查，无需运行数十亿拍。
+
+## AXI4-Lite 从端
+
+`qpu_axi_lite.sv` 提供 32 位 AXI4-Lite 从端，内部继续使用 `qpu_regs.sv`。`make -C course/rtl lint test` 会跑寄存器回归和两套接口仿真。单独运行接口测试可选 `test-axi-iverilog` 或 `test-axi-verilator`。Verilator 运行有时序延迟的接口测试平台时需要支持 C++20 协程的 C++ 编译器。
+
+接口接线、服务器 PCIe/XRT 拓扑、仿真日志和上板前置条件见 [FPGA 接入与验收记录](../docs/fpga-hardware.md)。
