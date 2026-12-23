@@ -1,6 +1,6 @@
 # QEMU 7.0.0 virt 的 QPU 地址和中断分配
 
-适用范围为打上课程设备补丁的 riscv64 单核 virt 机器，使用默认的 SiFive PLIC。寄存器定义遵循 [MMIO 协议](../protocol/mmio.md)。以下为对原版源码的静态核对，设备运行结果需另行验证。
+适用范围为打上课程设备补丁的 riscv64 单核 virt 机器，使用默认的 SiFive PLIC。寄存器定义遵循 [MMIO 协议](../protocol/mmio.md)。已在补丁版 QEMU 的设备树和 PLIC QTest 中核实以下配置。见 [验证记录](qemu-validation.md)。
 
 | 参数 | 取值 |
 | --- | --- |

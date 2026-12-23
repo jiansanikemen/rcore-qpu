@@ -4,7 +4,7 @@
 
 ## 构建与启动
 
-需要 Linux 上的 QEMU 7.0.0 构建依赖和 Python 3。环境分支已准备官方源码归档、Pixman 和用户态构建配置。工具链基线验证完成后，协调编译补丁版本。已有补丁版 `qemu-system-riscv64` 时可直接进入下一节。
+需要 Linux 上的 QEMU 7.0.0 构建依赖和 Python 3。环境分支已准备官方源码归档、Pixman 和用户态构建配置。共享服务器上应与工具链任务错开编译。已有补丁版 `qemu-system-riscv64` 时可直接进入下一节。
 
 使用独立源码目录应用补丁。下例假定工具链目录为 `$HOME/ecnu-rcore-tc`，在课程仓库根目录执行。需要独立构建时才执行 configure 和 make。
 
@@ -27,7 +27,7 @@ mkdir -p "$qpu_work/build"
         --meson=internal --enable-fdt=internal --enable-slirp=internal \
         --disable-docs --disable-werror --disable-tools --disable-gtk --disable-sdl \
         --extra-ldflags="-Wl,-rpath,$tc/prefix/lib"
-    nice -n 15 make -j2
+    nice -n 15 ninja -j1 qemu-system-riscv64
 )
 ```
 
