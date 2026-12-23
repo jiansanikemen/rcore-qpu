@@ -3,6 +3,29 @@ from dataclasses import dataclass, field
 
 from model import Candidate, Job, Policy, Trace, integer, require
 
+KINDS = {1: "accept", 2: "reject", 3: "dispatch", 4: "complete",
+         5: "fail", 6: "reap", 7: "end"}
+ERRORS = {5: "device", 11: "full", 19: "unavailable", 22: "invalid", 28: "quota",
+          75: "generation-exhausted", 110: "timeout", 125: "canceled"}
+
+
+def kernel_event(code, time, tag, device_id, value, queued, duration):
+    kind = KINDS[code]
+    if kind == "end":
+        return dict(event=kind, t=time, overflow=value)
+    event = dict(event=kind, t=time, id=tag)
+    if kind in {"accept", "reject"}:
+        event["submit_ticks"] = duration
+    if kind in {"reject", "fail"}:
+        event["reason"] = ERRORS.get(value, f"errno-{value}")
+    if kind == "dispatch":
+        event.update(device_id=device_id, queued=queued, select_ticks=duration)
+    if kind == "complete":
+        event.update(result=value, isr_ticks=duration)
+    if kind == "fail" and duration:
+        event["isr_ticks"] = duration
+    return event
+
 
 @dataclass
 class Observation:
@@ -144,7 +167,13 @@ def check(trace: Trace, events):
             "recording ends before measurement window or last event")
     require(integer(footer.get("overflow")), "invalid overflow count")
     require(not footer["overflow"], "log overflow: exclude this run")
-    require(all(r.offered is not None for r in records.values()), "missing submission outcomes")
+    missed = footer.get("missed_ids", [])
+    require(isinstance(missed, list) and all(integer(job_id, 1) for job_id in missed),
+            "invalid missed submission IDs")
+    require(len(set(missed)) == len(missed) and (not reference or not missed),
+            "invalid missed submission list")
+    require(set(missed) == {job_id for job_id, row in records.items() if row.offered is None},
+            "missing or inconsistent submission outcomes")
     if reference:
         require(active is None and not ready and all(
             r.outcome != "complete" or r.reaped == r.terminal for r in records.values()
@@ -164,7 +193,13 @@ def check(trace: Trace, events):
                     "reference BUSY cycle delta mismatch")
         else:
             # One cycle of tolerance for independently read window boundaries.
-            width = (trace.config["end"] - trace.config["start"]) * scale
+            start = result.host_tick(trace.config["start"])
+            end = result.host_tick(trace.config["end"])
+            bounds = footer.get("busy_window", [start, end])
+            require(isinstance(bounds, list) and len(bounds) == 2
+                    and integer(bounds[0], start, finish) and integer(bounds[1], end, finish)
+                    and bounds[0] < bounds[1], "invalid BUSY sample window")
+            width = bounds[1] - bounds[0]
             require(cycles * header["host_hz"] <= width * header["device_hz"] + header["host_hz"],
                     "BUSY cycles exceed measurement window")
     else:

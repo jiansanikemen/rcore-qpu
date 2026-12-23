@@ -8,12 +8,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 from experiment import read_trace
-from logs import check
+from logs import check, kernel_event
 
-KINDS = {1: "accept", 2: "reject", 3: "dispatch", 4: "complete", 5: "fail", 6: "reap", 7: "end"}
 POLICIES = ("fcfs", "sjf", "aging")
-ERRORS = {5: "device", 11: "full", 19: "unavailable", 22: "invalid", 28: "quota",
-          75: "generation-exhausted", 110: "timeout", 125: "canceled"}
 
 
 def convert(lines, trace, policy_name, environment, source):
@@ -43,7 +40,7 @@ def convert(lines, trace, policy_name, environment, source):
         elif prefix == "QPU_EVT":
             policy, kind, time, tag, device_id, value, queued, duration = map(int, values)
             if policy == selected:
-                rows.append((KINDS[kind], time, tag, device_id, value, queued, duration))
+                rows.append((kind, time, tag, device_id, value, queued, duration))
     if clock is None or case is None:
         raise ValueError("missing QPU clock or selected trace session")
     host_hz, device_hz = clock
@@ -60,24 +57,9 @@ def convert(lines, trace, policy_name, environment, source):
         if row[0] == "window":
             measured_cycles = row[1]
             continue
-        kind, time, tag, device_id, value, queued, duration = row
-        if kind == "end":
-            event = dict(event=kind, t=time, overflow=value)
-            if measured_cycles is not None:
-                event["busy_cycles"] = measured_cycles
-            yield event
-            continue
-        event = dict(event=kind, t=time, id=tag)
-        if kind in {"accept", "reject"}:
-            event["submit_ticks"] = duration
-        if kind in {"reject", "fail"}:
-            event["reason"] = ERRORS.get(value, f"errno-{value}")
-        if kind == "dispatch":
-            event.update(device_id=device_id, queued=queued, select_ticks=duration)
-        if kind == "complete":
-            event.update(result=value, isr_ticks=duration)
-        if kind == "fail" and duration:
-            event["isr_ticks"] = duration
+        event = kernel_event(*row)
+        if event["event"] == "end" and measured_cycles is not None:
+            event["busy_cycles"] = measured_cycles
         yield event
 
 

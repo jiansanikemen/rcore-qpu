@@ -36,6 +36,7 @@ DISASM ?= -x
 # Run usertests or usershell
 TEST ?=
 QPU_TEST ?=
+QPU_TAPE ?=
 ifeq ($(QPU_TEST), 1)
 	QPU_FEATURE := --features qpu-test
 endif
@@ -65,9 +66,11 @@ fs-img: $(APPS)
 	case "$(TEST)" in \
 		1) ln -sf "$$target/usertests" "$$stage/initproc" ;; \
 		qpu) ln -sf "$$target/qpu_test" "$$stage/initproc" ;; \
+		qpu-bench) test -f "$(QPU_TAPE)"; ln -sf "$$target/qpu_bench" "$$stage/initproc"; \
+			ln -s "$(abspath $(QPU_TAPE))" "$$stage/qpu-tape"; extra='--extra qpu-tape' ;; \
 	esac; \
 	cd ../easy-fs-fuse; \
-	cargo run --release -- -s "$$apps/" -t "$$stage/"; \
+	cargo run --release -- -s "$$apps/" -t "$$stage/" $${extra:-}; \
 	mv "$$stage/fs.img" "$$target/fs.img"
 
 $(APPS):

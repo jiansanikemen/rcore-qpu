@@ -90,6 +90,8 @@ pub fn sys_qpu(id: usize, args: [usize; 3]) -> isize {
         TRACE_STOP => qpu::trace_stop(),
         #[cfg(feature = "qpu-test")]
         TEST_DROP_IRQ => qpu::test_drop_irq(),
+        #[cfg(feature = "qpu-test")]
+        TEST_GATE => qpu::test_gate(args[0] != 0),
         _ => ENOSYS,
     }
 }
