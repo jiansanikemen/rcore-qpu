@@ -119,6 +119,8 @@ struct Qpu {
     wakeups: u64,
     #[cfg(feature = "qpu-test")]
     drop_next_irq: bool,
+    #[cfg(feature = "qpu-test")]
+    dispatch_held: bool,
 }
 
 impl Qpu {
@@ -139,6 +141,8 @@ impl Qpu {
             wakeups: 0,
             #[cfg(feature = "qpu-test")]
             drop_next_irq: false,
+            #[cfg(feature = "qpu-test")]
+            dispatch_held: false,
         }
     }
 
@@ -242,6 +246,10 @@ impl Qpu {
     }
 
     fn dispatch(&mut self) {
+        #[cfg(feature = "qpu-test")]
+        if self.dispatch_held {
+            return;
+        }
         if self.active.is_some() || !matches!(self.device, Device::Ready) {
             return;
         }
@@ -374,6 +382,10 @@ impl Qpu {
         }
         if self.trace.as_ref().is_some_and(|trace| trace.owned_by(owner)) {
             self.trace = None;
+            #[cfg(feature = "qpu-test")]
+            if core::mem::take(&mut self.dispatch_held) {
+                self.dispatch();
+            }
         }
     }
 }
@@ -603,6 +615,10 @@ pub fn trace_read(copy: impl FnOnce(&TraceEvent) -> Result<(), isize>) -> isize 
 
 pub fn trace_stop() -> isize {
     QPU.exclusive_session(|qpu| {
+        #[cfg(feature = "qpu-test")]
+        if qpu.dispatch_held {
+            return EBUSY;
+        }
         let empty = qpu.empty();
         let Some(trace) = qpu.trace.as_mut() else {
             return ESTALE;
@@ -628,6 +644,23 @@ pub fn test_drop_irq() -> isize {
             return EBUSY;
         }
         qpu.drop_next_irq = true;
+        0
+    })
+}
+
+#[cfg(feature = "qpu-test")]
+pub fn test_gate(hold: bool) -> isize {
+    QPU.exclusive_session(|qpu| {
+        if !qpu.trace.as_ref().is_some_and(|trace| trace.owned_by(&current_process())) {
+            return EPERM;
+        }
+        if (hold && !qpu.empty()) || hold == qpu.dispatch_held {
+            return EBUSY;
+        }
+        qpu.dispatch_held = hold;
+        if !hold {
+            qpu.dispatch();
+        }
         0
     })
 }

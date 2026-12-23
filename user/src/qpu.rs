@@ -54,3 +54,7 @@ pub fn qpu_trace_stop() -> Result<(), isize> {
 pub fn qpu_test_drop_irq() -> Result<(), isize> {
     call(TEST_DROP_IRQ, [0; 3]).map(|_| ())
 }
+
+pub fn qpu_test_gate(hold: bool) -> Result<(), isize> {
+    call(TEST_GATE, [usize::from(hold), 0, 0]).map(|_| ())
+}

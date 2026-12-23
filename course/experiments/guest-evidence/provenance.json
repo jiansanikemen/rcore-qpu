@@ -1,0 +1,34 @@
+{
+  "source_commit": "66e7428bc82326ce324f84a2ae58842d9c21f4ad",
+  "base_commit": "60d86ae",
+  "qemu": "7.0.0 with course QPU device, virt, one hart",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "target": "riscv64gc-unknown-none-elf",
+  "mtime_hz": 10000000,
+  "device_hz": 1000000,
+  "qemu_sha256": "012f274d6ab861f8e7d8c675767b0b727f1160bc9be57785d662f691ed207561",
+  "bios_sha256": "31f5d013f81421ed9fd33208dfa1c3796f9d72bd11c0f939566581ac2f3e97d3",
+  "pilot_kernel_bin_sha256": "09c7cf9c94661e2edb4fb92b0dd3cf5e305157fa1529c4ea8f69d3b900920893",
+  "pilot_guest_elf_sha256": "ee475337f2e77a1ca38f4f74f09cc5e7e6e57d8c5fdd708a0c11a3e6044d548d",
+  "pilot_disk_image_sha256": "3b8fa5cbfd99cd3822d7187711efed62cb8122d2d55062935ee8f3feabbc036b",
+  "regression": {
+    "patched_qemu": "QPU_TESTS_PASSED",
+    "unmodified_qemu": "Usertests passed!"
+  },
+  "smoke": {
+    "seeds": [1],
+    "sessions": 14,
+    "qemu_exit": 0,
+    "guest_exit": 0,
+    "tape_sha256": "a4e4a06d624ae8c707a4b9fe8a0fc15aa1c6ea31bd4c6ebd709f9d7bee7d854d",
+    "uncompressed_serial_sha256": "b37219ae9f89f2a6413064d972be13678163cb996d1b50dbcff413c523356bb7"
+  },
+  "pilot": {
+    "seeds": [1, 2, 3, 4, 5],
+    "sessions": 460,
+    "qemu_exit": 0,
+    "guest_exit": 0,
+    "tape_sha256": "b8fef43a55b62daf67e25f29bff17f0367292e0f3cfa181925e3aceeff19c1d4",
+    "uncompressed_serial_sha256": "a94456e9f7099cbba988c6724925a1fec8fe2d383ee474c2159f01e76ad3ddb9"
+  }
+}

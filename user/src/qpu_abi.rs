@@ -10,6 +10,7 @@ pub const TRACE_START: usize = 4006;
 pub const TRACE_READ: usize = 4007;
 pub const TRACE_STOP: usize = 4008;
 pub const TEST_DROP_IRQ: usize = 4009;
+pub const TEST_GATE: usize = 4010;
 
 pub const EIO: isize = -5;
 pub const EAGAIN: isize = -11;
