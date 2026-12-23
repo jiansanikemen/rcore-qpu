@@ -1,5 +1,7 @@
 # QPU 调度参考实验
 
+真实 QEMU guest 的负载回放、计时和采集详见 [rCore QPU 负载回放](guest.md)。
+
 这里的 Python 参考模型使用单设备、单执行槽和逻辑时间。它可用于验证 FCFS、SJF 和阈值式 SJF+aging 的队列选择，也可读取后端导出的标准化事件记录。仓库中的演示和测试日志来自 Windows 上运行的参考模型。rCore、QEMU 与 FPGA 的测量需要各自采集事件、设备周期和校准数据。
 
 ## 运行方法

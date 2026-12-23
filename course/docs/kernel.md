@@ -74,3 +74,5 @@ Linux 隔离环境使用 Rust 1.100.1、`riscv64gc-unknown-none-elf`、RustSBI 0
 | SJF+aging | 31 → 32 → 33 → 34 | [JSONL](../tests/kernel-evidence/aging.jsonl) · [统计](../tests/kernel-evidence/aging.summary.json) |
 
 其中任务 32 和 33 的估时相同，33 的实际执行时间更短，SJF 仍先派发 32。该固定批次验证队列选择和事件格式。样本仅含每种策略一次固定批次，不能支持关于一般负载或统计显著性的结论。超时测试验证真实设备复位与紧随其后的真实 IRQ，QEMU PLIC 会随设备中断线撤销尚未 claim 的挂起，因而该测试没有在复位后独立强制触发迟到 IRQ。实体 FPGA 未用于这些验收。
+
+固定种子、多负载的 G4 guest 回放、窗口采样和策略比较见 [rCore QPU 负载回放](../experiments/guest.md)。
