@@ -1,5 +1,7 @@
 # FPGA 接入与验收记录
 
+后续已在服务器共享工具目录确认 Vivado/Vitis 2022.2，U280 镜像流程和验收边界见 [U280 构建说明](../hardware/u280/README.md)。下方清点表保留首次核查的范围和结果。
+
 ## 服务器清点
 
 在已授权的 FPGA 服务器账号下，仅检查了系统、已安装文件、PCI sysfs 元数据及设备节点权限。[原始清点日志](../rtl/evidence/fpga-host.log)
