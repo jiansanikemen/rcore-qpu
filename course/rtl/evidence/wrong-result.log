@@ -1,0 +1,11 @@
+iverilog -g2012 -Wall -s tb_qpu_regs -o build/tb_qpu_regs.vvp qpu_regs.sv tb_qpu_regs.sv
+vvp build/tb_qpu_regs.vvp "+vectors=build/wrong-result.txt" +wave=build/iverilog.vcd
+VCD info: dumpfile build/iverilog.vcd opened for output.
+FATAL: tb_qpu_regs.sv:94: build/wrong-result.txt:110 read 00000018 expected 448833ba, got 448833bb
+       Time: 372000  Scope: tb_qpu_regs.run_vectors
+make: *** [Makefile:10: test-iverilog] Error 1
+Expected failure: test-iverilog exited 2
+build/obj_dir/Vqpu_regs "build/wrong-result.txt" build/verilator.vcd
+build/wrong-result.txt:110: register expected 0x448833ba, got 0x448833bb
+make: *** [Makefile:13: test-verilator] Error 1
+Expected failure: test-verilator exited 2
