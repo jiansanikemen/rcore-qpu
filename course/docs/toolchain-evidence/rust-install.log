@@ -1,0 +1,289 @@
+./rustup-init: OK
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: skipping toolchain installation
+
+
+Rust is installed now. Great!
+
+To get started you need Cargo's bin directory 
+(/home/jjk/ecnu-rcore-tc/cargo/bin) in your PATH
+environment variable. This has not been done automatically.
+
+To configure your current shell, you need to source
+the corresponding env file under /home/jjk/ecnu-rcore-tc/cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/home/jjk/ecnu-rcore-tc/cargo/env"           # For 
+sh/ash/dash/pdksh/bash/zsh
+source "/home/jjk/ecnu-rcore-tc/cargo/env.fish" # For fish
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CPPFLAGS
+CPPFLAGS = None
+cargo:rerun-if-env-changed=HOST_CPPFLAGS
+HOST_CPPFLAGS = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+CPPFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+CPPFLAGS_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+Cloning into bare repository 'mirrors/virtio-drivers.git'...
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+Cloning into bare repository 'mirrors/lose-net-stack.git'...
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+4ee80e50babd681869f428ee026167bc12dc6856
+db4238008f0bb97f0b82550ef949c9a32ead59d2
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 8 components
+Terminated
+info: syncing channel updates for 1.100.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 8 components
+info: rolling back changes
+error: failed to install component: 'cargo-x86_64-unknown-linux-gnu', detected conflict: 'bin/cargo'
+error: missing manifest in toolchain 'stable-x86_64-unknown-linux-gnu'
+help: this may happen if the toolchain installation was interrupted
+help: try reinstalling or updating the toolchain
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+
+  stable-x86_64-unknown-linux-gnu updated - rustc 1.100.1 (20ddd0171 2026-11-25) (from rustc 1.100.1 (20ddd0171 2026-11-25))
+
+info: checking for self-update (current version: 1.29.4)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+riscv64gc-unknown-none-elf
+x86_64-unknown-linux-gnu
+cargo-x86_64-unknown-linux-gnu
+clippy-x86_64-unknown-linux-gnu
+llvm-tools-x86_64-unknown-linux-gnu
+rust-src
+rust-std-riscv64gc-unknown-none-elf
+rust-std-x86_64-unknown-linux-gnu
+rustc-x86_64-unknown-linux-gnu
+rustfmt-x86_64-unknown-linux-gnu
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded cargo-binutils v0.3.3
+  Installing cargo-binutils v0.3.3
+warning: default toolchain implicitly overridden with `stable-x86_64-unknown-linux-gnu` by environment variable
+  |
+  = help: use `cargo +stable install` if you meant to use the stable toolchain
+  = note: rustup selects the toolchain based on the parent environment and not the environment of the package being installed
+    Updating crates.io index
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded adler v0.2.3
+  Downloaded failure_derive v0.1.8
+  Downloaded atty v0.2.14
+  Downloaded cfg-if v0.1.10
+  Downloaded rustc-cfg v0.4.0
+  Downloaded rustc_version v0.2.3
+  Downloaded strsim v0.8.0
+  Downloaded lazy_static v1.4.0
+  Downloaded unicode-xid v0.2.1
+  Downloaded itoa v0.4.6
+  Downloaded semver-parser v0.7.0
+  Downloaded thread_local v1.0.1
+  Downloaded addr2line v0.13.0
+  Downloaded vec_map v0.8.2
+  Downloaded unicode-width v0.1.8
+  Downloaded ansi_term v0.11.0
+  Downloaded cargo_metadata v0.11.1
+  Downloaded synstructure v0.12.4
+  Downloaded semver v0.10.0
+  Downloaded semver v0.9.0
+  Downloaded textwrap v0.11.0
+  Downloaded bitflags v1.2.1
+  Downloaded rustc-demangle v0.1.16
+  Downloaded anyhow v1.0.32
+  Downloaded quote v1.0.7
+  Downloaded memchr v2.3.3
+  Downloaded miniz_oxide v0.4.0
+  Downloaded failure v0.1.8
+  Downloaded proc-macro2 v1.0.19
+  Downloaded ryu v1.0.5
+  Downloaded serde_derive v1.0.114
+  Downloaded toml v0.5.6
+  Downloaded backtrace v0.3.50
+  Downloaded serde v1.0.114
+  Downloaded aho-corasick v0.7.13
+  Downloaded serde_json v1.0.57
+  Downloaded object v0.20.0
+  Downloaded syn v1.0.36
+  Downloaded clap v2.33.1
+  Downloaded regex v1.3.9
+  Downloaded regex-syntax v0.6.18
+  Downloaded libc v0.2.74
+  Downloaded gimli v0.22.0
+   Compiling proc-macro2 v1.0.19
+   Compiling unicode-xid v0.2.1
+   Compiling syn v1.0.36
+   Compiling serde_derive v1.0.114
+   Compiling libc v0.2.74
+   Compiling quote v1.0.7
+   Compiling serde v1.0.114
+   Compiling gimli v0.22.0
+   Compiling ryu v1.0.5
+   Compiling adler v0.2.3
+   Compiling memchr v2.3.3
+   Compiling failure_derive v0.1.8
+   Compiling semver-parser v0.7.0
+   Compiling miniz_oxide v0.4.0
+   Compiling addr2line v0.13.0
+   Compiling synstructure v0.12.4
+   Compiling serde_json v1.0.57
+   Compiling rustc-demangle v0.1.16
+   Compiling bitflags v1.2.1
+   Compiling object v0.20.0
+   Compiling cfg-if v0.1.10
+   Compiling backtrace v0.3.50
+   Compiling unicode-width v0.1.8
+   Compiling anyhow v1.0.32
+   Compiling lazy_static v1.4.0
+   Compiling itoa v0.4.6
+   Compiling thread_local v1.0.1
+   Compiling textwrap v0.11.0
+   Compiling failure v0.1.8
+   Compiling aho-corasick v0.7.13
+   Compiling semver v0.10.0
+   Compiling semver v0.9.0
+   Compiling atty v0.2.14
+   Compiling ansi_term v0.11.0
+   Compiling strsim v0.8.0
+   Compiling regex-syntax v0.6.18
+   Compiling vec_map v0.8.2
+   Compiling clap v2.33.1
+   Compiling regex v1.3.9
+   Compiling rustc_version v0.2.3
+   Compiling cargo_metadata v0.11.1
+   Compiling rustc-cfg v0.4.0
+   Compiling toml v0.5.6
+   Compiling cargo-binutils v0.3.3
+    Finished `release` profile [optimized] target(s) in 1m 30s
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-cov
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-nm
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-objcopy
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-objdump
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-profdata
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-readobj
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-size
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/cargo-strip
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-ar
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-cov
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-ld
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-lld
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-nm
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-objcopy
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-objdump
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-profdata
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-readobj
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-size
+  Installing /home/jjk/ecnu-rcore-tc/cargo/bin/rust-strip
+   Installed package `cargo-binutils v0.3.3` (executables `cargo-cov`, `cargo-nm`, `cargo-objcopy`, `cargo-objdump`, `cargo-profdata`, `cargo-readobj`, `cargo-size`, `cargo-strip`, `rust-ar`, `rust-cov`, `rust-ld`, `rust-lld`, `rust-nm`, `rust-objcopy`, `rust-objdump`, `rust-profdata`, `rust-readobj`, `rust-size`, `rust-strip`)
+llvm-objcopy, compatible with GNU objcopy
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5-rust-1.100.1-stable
+  Optimized build.
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5-rust-1.100.1-stable
+  Optimized build.
+
+
+  Registered Targets:
+    aarch64     - AArch64 (little endian)
+    aarch64_32  - AArch64 (little endian ILP32)
+    aarch64_be  - AArch64 (big endian)
+    amdgcn      - legacy name for amdgpu
+    amdgpu      - AMDGPU gfx6+
+    arm         - ARM
+    arm64       - ARM64 (little endian)
+    arm64_32    - ARM64 (little endian ILP32)
+    armeb       - ARM (big endian)
+    avr         - Atmel AVR Microcontroller
+    bpf         - BPF (host endian)
+    bpfeb       - BPF (big endian)
+    bpfel       - BPF (little endian)
+    csky        - C-SKY
+    hexagon     - Hexagon
+    loongarch32 - 32-bit LoongArch
+    loongarch64 - 64-bit LoongArch
+    m68k        - Motorola 68000 family
+    mips        - MIPS (32-bit big endian)
+    mips64      - MIPS (64-bit big endian)
+    mips64el    - MIPS (64-bit little endian)
+    mipsel      - MIPS (32-bit little endian)
+    msp430      - MSP430 [experimental]
+    nvptx       - NVIDIA PTX 32-bit
+    nvptx64     - NVIDIA PTX 64-bit
+    ppc32       - PowerPC 32
+    ppc32le     - PowerPC 32 LE
+    ppc64       - PowerPC 64
+    ppc64le     - PowerPC 64 LE
+    r600        - AMD GPUs HD2XXX-HD6XXX
+    riscv32     - 32-bit RISC-V
+    riscv32be   - 32-bit big endian RISC-V
+    riscv64     - 64-bit RISC-V
+    riscv64be   - 64-bit big endian RISC-V
+    sparc       - Sparc
+    sparcel     - Sparc LE
+    sparcv9     - Sparc V9
+    systemz     - SystemZ
+    thumb       - Thumb
+    thumbeb     - Thumb (big endian)
+    wasm32      - WebAssembly 32-bit
+    wasm64      - WebAssembly 64-bit
+    x86         - 32-bit X86: Pentium-Pro and above
+    x86-64      - 64-bit X86: EM64T and AMD64
+    xtensa      - Xtensa 32
