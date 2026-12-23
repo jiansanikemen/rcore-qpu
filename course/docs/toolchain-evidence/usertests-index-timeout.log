@@ -1,0 +1,163 @@
+[0;32mQEMU version is 7.0.0(>=7), OK![0m
+(rustup target list | grep "riscv64gc-unknown-none-elf (installed)") || rustup target add riscv64gc-unknown-none-elf
+riscv64gc-unknown-none-elf (installed)
+(command -v rust-objcopy >/dev/null && command -v rust-objdump >/dev/null) || cargo install cargo-binutils
+rustup component add rust-src
+info: component rust-src is up to date
+rustup component add llvm-tools-preview
+info: component llvm-tools is up to date
+Platform: qemu
+    Updating crates.io index
+    Updating git repository `https://github.com/yfblock/lose-net-stack`
+    Updating git repository `https://github.com/rcore-os/virtio-drivers`
+     Locking 38 packages to highest Rust 1.100.1 compatible versions
+      Adding bitflags v1.3.2 (available: v2.13.2)
+      Adding buddy_system_allocator v0.6.0 (available: v0.13.0)
+      Adding embedded-graphics v0.7.1 (available: v0.8.2)
+      Adding memchr v2.3.4 (available: v2.8.4)
+      Adding sbi-rt v0.0.2 (available: v0.0.4)
+      Adding tinybmp v0.3.3 (available: v0.7.0)
+      Adding volatile v0.3.0 (available: v0.6.1)
+      Adding xmas-elf v0.7.0 (available: v0.10.0)
+ Downloading crates ...
+  Downloaded autocfg v1.5.2
+  Downloaded buddy_system_allocator v0.6.0
+  Downloaded zero v0.1.3
+  Downloaded riscv-macros v0.4.1
+  Downloaded lazy_static v1.5.1
+  Downloaded float-cmp v0.8.0
+  Downloaded riscv-types v0.1.0
+  Downloaded sbi-rt v0.0.2
+  Downloaded volatile v0.3.0
+  Downloaded sbi-spec v0.0.4
+  Downloaded spin v0.7.2
+  Downloaded version_check v0.9.5
+  Downloaded xmas-elf v0.7.0
+  Downloaded static_assertions v1.1.0
+  Downloaded quote v1.0.47
+  Downloaded tinybmp v0.3.3
+  Downloaded embedded-hal v1.0.0
+  Downloaded bitflags v1.3.2
+  Downloaded az v1.3.0
+  Downloaded byteorder v1.5.1
+  Downloaded embedded-graphics-core v0.3.3
+  Downloaded critical-section v1.2.0
+  Downloaded memchr v2.3.4
+  Downloaded pastey v0.2.3
+  Downloaded riscv v0.16.1
+  Downloaded spin v0.9.9
+  Downloaded log v0.4.35
+  Downloaded proc-macro2 v1.0.107
+  Downloaded fdt v0.2.0-alpha3
+  Downloaded unicode-ident v1.0.27
+  Downloaded num-traits v0.2.19
+  Downloaded nom v6.2.2
+  Downloaded micromath v1.1.1
+  Downloaded syn v2.0.119
+  Downloaded embedded-graphics v0.7.1
+   Compiling proc-macro2 v1.0.107
+   Compiling autocfg v1.5.2
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.3.4
+   Compiling version_check v0.9.5
+   Compiling nom v6.2.2
+   Compiling az v1.3.0
+   Compiling byteorder v1.5.1
+   Compiling embedded-graphics-core v0.3.3
+   Compiling float-cmp v0.8.0
+   Compiling syn v2.0.119
+   Compiling spin v0.7.2
+   Compiling spin v0.9.9
+   Compiling micromath v1.1.1
+   Compiling static_assertions v1.1.0
+   Compiling bitflags v1.3.2
+   Compiling sbi-spec v0.0.4
+   Compiling embedded-graphics v0.7.1
+   Compiling riscv-macros v0.4.1
+   Compiling lazy_static v1.5.1
+   Compiling zero v0.1.3
+   Compiling pastey v0.2.3
+   Compiling riscv-types v0.1.0
+   Compiling volatile v0.3.0
+   Compiling embedded-hal v1.0.0
+   Compiling os v0.1.0 (/home/jjk/ecnu-rcore-tc/baseline/os)
+   Compiling critical-section v1.2.0
+   Compiling log v0.4.35
+   Compiling riscv v0.16.1
+   Compiling virtio-drivers v0.1.0 (https://github.com/rcore-os/virtio-drivers?rev=4ee80e5#4ee80e50)
+   Compiling tinybmp v0.3.3
+   Compiling xmas-elf v0.7.0
+   Compiling easy-fs v0.1.0 (/home/jjk/ecnu-rcore-tc/baseline/easy-fs)
+   Compiling sbi-rt v0.0.2
+   Compiling lose-net-stack v0.1.0 (https://github.com/yfblock/lose-net-stack?rev=db42380#db423800)
+   Compiling buddy_system_allocator v0.6.0
+   Compiling fdt v0.2.0-alpha3
+    Finished `release` profile [optimized + debuginfo] target(s) in 29.38s
+make[1]: Entering directory '/home/jjk/ecnu-rcore-tc/baseline/user'
+    Updating crates.io index
+     Locking 25 packages to highest Rust 1.100.1 compatible versions
+      Adding bitflags v1.3.2 (available: v2.13.2)
+      Adding buddy_system_allocator v0.6.0 (available: v0.13.0)
+      Adding embedded-graphics v0.7.1 (available: v0.8.2)
+ Downloading crates ...
+  Downloaded oorandom v11.1.5
+  Downloaded virtio-input-decoder v0.1.4
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+   Compiling byteorder v1.5.1
+   Compiling az v1.3.0
+   Compiling embedded-graphics-core v0.3.3
+   Compiling riscv-macros v0.4.1
+   Compiling float-cmp v0.8.0
+   Compiling pastey v0.2.3
+   Compiling spin v0.7.2
+   Compiling critical-section v1.2.0
+   Compiling spin v0.9.9
+   Compiling riscv-types v0.1.0
+   Compiling embedded-hal v1.0.0
+   Compiling micromath v1.1.1
+   Compiling riscv v0.16.1
+   Compiling embedded-graphics v0.7.1
+   Compiling lazy_static v1.5.1
+   Compiling buddy_system_allocator v0.6.0
+   Compiling oorandom v11.1.5
+   Compiling bitflags v1.3.2
+   Compiling virtio-input-decoder v0.1.4
+   Compiling user_lib v0.1.0 (/home/jjk/ecnu-rcore-tc/baseline/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.00s
+make[1]: Leaving directory '/home/jjk/ecnu-rcore-tc/baseline/user'
+    Updating crates.io index
+warning: spurious network error (3 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (3 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (3 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (2 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (2 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (2 tries remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (1 try remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (1 try remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+warning: spurious network error (1 try remaining): transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+error: failed to get `proc-macro2` as a dependency of package `zerocopy-derive v0.8.66`
+    ... which satisfies dependency `zerocopy-derive = "=0.8.66"` of package `zerocopy v0.8.66`
+    ... which satisfies dependency `zerocopy = "^0.8.23"` of package `ppv-lite86 v0.2.21`
+    ... which satisfies dependency `ppv-lite86 = "^0.2.8"` of package `rand_chacha v0.3.1`
+    ... which satisfies dependency `rand_chacha = "^0.3.0"` of package `rand v0.8.8`
+    ... which satisfies dependency `rand = "^0.8.0"` of package `easy-fs-fuse v0.1.0 (/home/jjk/ecnu-rcore-tc/baseline/easy-fs-fuse)`
+
+Caused by:
+  failed to load source for dependency `proc-macro2`
+
+Caused by:
+  unable to update registry `crates-io`
+
+Caused by:
+  download of pr/oc/proc-macro2 failed
+
+Caused by:
+  transfer too slow: failed to transfer more than 10 bytes in 30s (transferred 0 bytes)
+make: *** [Makefile:53: fs-img] Error 101

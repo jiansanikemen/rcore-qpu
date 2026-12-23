@@ -1,0 +1,36 @@
+2026-12-23T21:43:42+08:00
+rustup 1.29.4 (373310ae7 2026-12-15)
+info: This is the version for the rustup toolchain manager, not the rustc compiler.
+info: the currently active `rustc` version is `rustc 1.100.1 (20ddd0171 2026-11-25)`
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+riscv64gc-unknown-none-elf
+x86_64-unknown-linux-gnu
+cargo-x86_64-unknown-linux-gnu
+clippy-x86_64-unknown-linux-gnu
+llvm-tools-x86_64-unknown-linux-gnu
+rust-src
+rust-std-riscv64gc-unknown-none-elf
+rust-std-x86_64-unknown-linux-gnu
+rustc-x86_64-unknown-linux-gnu
+rustfmt-x86_64-unknown-linux-gnu
+cargo-binutils v0.3.3:
+QEMU emulator version 7.0.0
+Copyright (c) 2003-2022 Fabrice Bellard and the QEMU Project developers
+0.40.0
+gcc (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+Python 3.8.10
+06ab1b00f5a0fde281bf3b0f37c98eb746956c4959b547ed1426358810ab0019  downloads/baseline.tar.gz
+f6b375c7951f728402798b0baabb2d86478ca53d44cedbefabbe1c46bf46f839  downloads/qemu-7.0.0.tar.xz
+6d200dec3740d9ec4ec8d1180e25779c00bc749f94278c8b9021f5534db223fc  downloads/pixman-0.40.0.tar.gz
+3518b56fdec3a70f25308448c79856dc7b321ef1ed14b4701d3a4fedf2d209d3  prefix/bin/qemu-system-riscv64
+31f5d013f81421ed9fd33208dfa1c3796f9d72bd11c0f939566581ac2f3e97d3  baseline/bootloader/rustsbi-qemu.bin
+6bdfc63ef3c0b6203791efea948883407a7bb3a469e2281501a41ab35abf6ea1  baseline/os/target/riscv64gc-unknown-none-elf/release/os.bin
+Compared 171 files with the upstream archive
+CRLF-to-LF normalization: os/scripts/qemu-ver-check.sh

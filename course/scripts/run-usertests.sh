@@ -28,8 +28,19 @@ args=(
     -netdev user,id=net0,restrict=on
 )
 cd "$source_tree/os"
+# Preserve the host result alongside the serial log even if SSH disconnects.
+set +e
 timeout --kill-after=15s 20m nice -n 15 make -j1 run TEST=1 \
     "QEMU_ARGS=${args[*]}" </dev/null 2>&1 | tee "$run_log"
+run_status=("${PIPESTATUS[@]}")
+set -e
+printf 'host_make_exit=%s\nlog_tee_exit=%s\n' "${run_status[@]}" >"$run_log.status"
+if (( run_status[0] != 0 )); then
+    exit "${run_status[0]}"
+fi
+if (( run_status[1] != 0 )); then
+    exit "${run_status[1]}"
+fi
 grep -aFq 'Usertests passed!' "$run_log"
 grep -aFq 'Idle process exit with exit_code 0' "$run_log"
 printf 'usertests passed; logs saved to %s\n' "$run_log"

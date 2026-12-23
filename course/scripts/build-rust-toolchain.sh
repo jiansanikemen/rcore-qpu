@@ -33,9 +33,14 @@ fi
 # This upstream shell script is tracked with CRLF and dash requires LF.
 sed -i 's/\r$//' baseline/os/scripts/qemu-ver-check.sh
 cd baseline
-nice -n 15 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal \
-    --target riscv64gc-unknown-none-elf \
-    --component rust-src,llvm-tools-preview,rustfmt,clippy
+if [[ $RUSTUP_TOOLCHAIN == stable ]]; then
+    nice -n 15 rustup target add --toolchain stable riscv64gc-unknown-none-elf
+    nice -n 15 rustup component add --toolchain stable rust-src llvm-tools-preview rustfmt clippy
+else
+    nice -n 15 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update \
+        --target riscv64gc-unknown-none-elf \
+        --component rust-src,llvm-tools-preview,rustfmt,clippy
+fi
 rustc -Vv
 cargo -V
 rustup target list --installed
