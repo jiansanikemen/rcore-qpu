@@ -1,0 +1,451 @@
+diff --git a/hw/riscv/virt.c b/hw/riscv/virt.c
+--- a/hw/riscv/virt.c
++++ b/hw/riscv/virt.c
+@@ -30,6 +30,7 @@
+ #include "target/riscv/cpu.h"
+ #include "hw/riscv/riscv_hart.h"
+ #include "hw/riscv/virt.h"
++#include "hw/riscv/course-qpu.h"
+ #include "hw/riscv/boot.h"
+ #include "hw/riscv/numa.h"
+ #include "hw/intc/riscv_aclint.h"
+@@ -80,6 +81,7 @@
+     [VIRT_APLIC_S] =     {  0xd000000, APLIC_SIZE(VIRT_CPUS_MAX) },
+     [VIRT_UART0] =       { 0x10000000,         0x100 },
+     [VIRT_VIRTIO] =      { 0x10001000,        0x1000 },
++    [VIRT_COURSE_QPU] = { 0x10009000, COURSE_QPU_MMIO_SIZE },
+     [VIRT_FW_CFG] =      { 0x10100000,          0x18 },
+     [VIRT_FLASH] =       { 0x20000000,     0x4000000 },
+     [VIRT_IMSIC_M] =     { 0x24000000, VIRT_IMSIC_MAX_SIZE },
+@@ -931,6 +933,24 @@
+     g_free(name);
+ }
+ 
++static void create_fdt_course_qpu(RISCVVirtState *s,
++                                   const MemMapEntry *memmap,
++                                   uint32_t irq_mmio_phandle)
++{
++    void *fdt = MACHINE(s)->fdt;
++    g_autofree char *name = g_strdup_printf("/soc/qpu@%" HWADDR_PRIx,
++                                           memmap[VIRT_COURSE_QPU].base);
++
++    qemu_fdt_add_subnode(fdt, name);
++    qemu_fdt_setprop_string(fdt, name, "compatible", "rcore,course-qpu");
++    qemu_fdt_setprop_sized_cells(fdt, name, "reg",
++                                 2, memmap[VIRT_COURSE_QPU].base,
++                                 2, memmap[VIRT_COURSE_QPU].size);
++    qemu_fdt_setprop_cell(fdt, name, "interrupt-parent", irq_mmio_phandle);
++    qemu_fdt_setprop_cell(fdt, name, "interrupts", COURSE_QPU_IRQ);
++    qemu_fdt_setprop_cell(fdt, name, "clock-frequency", COURSE_QPU_CLOCK_HZ);
++}
++
+ static void create_fdt_flash(RISCVVirtState *s, const MemMapEntry *memmap)
+ {
+     char *name;
+@@ -994,6 +1014,10 @@
+     create_fdt_uart(s, memmap, irq_mmio_phandle);
+ 
+     create_fdt_rtc(s, memmap, irq_mmio_phandle);
++
++    if (s->aia_type == VIRT_AIA_TYPE_NONE) {
++        create_fdt_course_qpu(s, memmap, irq_mmio_phandle);
++    }
+ 
+     create_fdt_flash(s, memmap);
+ 
+@@ -1409,6 +1433,11 @@
+     sysbus_create_simple("goldfish_rtc", memmap[VIRT_RTC].base,
+         qdev_get_gpio_in(DEVICE(mmio_irqchip), RTC_IRQ));
+ 
++    if (s->aia_type == VIRT_AIA_TYPE_NONE) {
++        sysbus_create_simple(TYPE_COURSE_QPU, memmap[VIRT_COURSE_QPU].base,
++                             qdev_get_gpio_in(mmio_irqchip, COURSE_QPU_IRQ));
++    }
++
+     virt_flash_create(s);
+ 
+     for (i = 0; i < ARRAY_SIZE(s->flash); i++) {
+diff --git a/include/hw/riscv/virt.h b/include/hw/riscv/virt.h
+--- a/include/hw/riscv/virt.h
++++ b/include/hw/riscv/virt.h
+@@ -68,6 +68,7 @@
+     VIRT_APLIC_S,
+     VIRT_UART0,
+     VIRT_VIRTIO,
++    VIRT_COURSE_QPU,
+     VIRT_FW_CFG,
+     VIRT_IMSIC_M,
+     VIRT_IMSIC_S,
+@@ -81,6 +82,7 @@
+ enum {
+     UART0_IRQ = 10,
+     RTC_IRQ = 11,
++    COURSE_QPU_IRQ = 12,
+     VIRTIO_IRQ = 1, /* 1 to 8 */
+     VIRTIO_COUNT = 8,
+     PCIE_IRQ = 0x20, /* 32 to 35 */
+diff --git a/hw/riscv/meson.build b/hw/riscv/meson.build
+--- a/hw/riscv/meson.build
++++ b/hw/riscv/meson.build
+@@ -3,7 +3,7 @@
+ riscv_ss.add(when: 'CONFIG_RISCV_NUMA', if_true: files('numa.c'))
+ riscv_ss.add(files('riscv_hart.c'))
+ riscv_ss.add(when: 'CONFIG_OPENTITAN', if_true: files('opentitan.c'))
+-riscv_ss.add(when: 'CONFIG_RISCV_VIRT', if_true: files('virt.c'))
++riscv_ss.add(when: 'CONFIG_RISCV_VIRT', if_true: files('virt.c', 'course-qpu.c'))
+ riscv_ss.add(when: 'CONFIG_SHAKTI_C', if_true: files('shakti_c.c'))
+ riscv_ss.add(when: 'CONFIG_SIFIVE_E', if_true: files('sifive_e.c'))
+ riscv_ss.add(when: 'CONFIG_SIFIVE_U', if_true: files('sifive_u.c'))
+diff --git a/hw/riscv/course-qpu.c b/hw/riscv/course-qpu.c
+new file mode 100644
+--- /dev/null
++++ b/hw/riscv/course-qpu.c
+@@ -0,0 +1,334 @@
++/*
++ * rCore course QPU job emulator
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "qemu/osdep.h"
++#include "hw/sysbus.h"
++#include "hw/irq.h"
++#include "hw/riscv/course-qpu.h"
++#include "migration/vmstate.h"
++#include "qemu/timer.h"
++
++OBJECT_DECLARE_SIMPLE_TYPE(CourseQPUState, COURSE_QPU)
++
++enum {
++    REG_VERSION = 0x00,
++    REG_STATUS = 0x04,
++    REG_CONTROL = 0x08,
++    REG_JOB_ID = 0x0c,
++    REG_EXEC_TICKS = 0x10,
++    REG_SEED = 0x14,
++    REG_RESULT = 0x18,
++    REG_IRQ_STATUS = 0x1c,
++    REG_ERROR_CODE = 0x20,
++    REG_IRQ_ENABLE = 0x24,
++    REG_BUSY_CYCLES_LO = 0x28,
++    REG_BUSY_CYCLES_HI = 0x2c,
++};
++
++enum { QPU_IDLE, QPU_BUSY, QPU_DONE, QPU_ERROR };
++enum { CMD_START = 1, CMD_ACK = 2, CMD_RESET = 4 };
++enum {
++    ERR_NONE = 0,
++    ERR_BAD_COMMAND = 1,
++    ERR_BAD_STATE = 2,
++    ERR_BAD_DELAY = 3,
++    ERR_BAD_ACCESS = 5,
++};
++
++#define QPU_TICK_NS (NANOSECONDS_PER_SECOND / COURSE_QPU_CLOCK_HZ)
++
++struct CourseQPUState {
++    SysBusDevice parent_obj;
++    MemoryRegion mmio;
++    qemu_irq irq;
++    QEMUTimer *completion_timer;
++    int64_t start_ns;
++    uint64_t busy_cycles;
++    uint32_t status;
++    uint32_t job_id;
++    uint32_t exec_ticks;
++    uint32_t seed;
++    uint32_t result;
++    uint32_t error_code;
++    bool irq_pending;
++    bool irq_enabled;
++    bool irq_level;
++};
++
++static void course_qpu_update_irq(CourseQPUState *s)
++{
++    bool level = s->irq_pending && s->irq_enabled;
++
++    if (level != s->irq_level) {
++        s->irq_level = level;
++        qemu_set_irq(s->irq, level);
++    }
++}
++
++static uint64_t course_qpu_busy_ticks(CourseQPUState *s, int64_t now)
++{
++    if (now <= s->start_ns) {
++        return 0;
++    }
++
++    /* The completion callback publishes the final tick with DONE. */
++    return MIN((uint64_t)(now - s->start_ns) / QPU_TICK_NS,
++               (uint64_t)s->exec_ticks - 1);
++}
++
++static uint64_t course_qpu_read_cycles(CourseQPUState *s)
++{
++    if (s->status == QPU_BUSY) {
++        return s->busy_cycles +
++               course_qpu_busy_ticks(s,
++                                        qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL));
++    }
++    return s->busy_cycles;
++}
++
++static void course_qpu_complete(void *opaque)
++{
++    CourseQPUState *s = opaque;
++
++    s->busy_cycles += s->exec_ticks;
++    s->result = s->seed ^ s->job_id;
++    s->status = QPU_DONE;
++    s->irq_pending = true;
++    course_qpu_update_irq(s);
++}
++
++static void course_qpu_clear_terminal(CourseQPUState *s)
++{
++    s->status = QPU_IDLE;
++    s->result = 0;
++    s->error_code = ERR_NONE;
++    s->irq_pending = false;
++    course_qpu_update_irq(s);
++}
++
++static void course_qpu_clear_job(CourseQPUState *s)
++{
++    timer_del(s->completion_timer);
++    s->start_ns = 0;
++    s->job_id = 0;
++    s->exec_ticks = 0;
++    s->seed = 0;
++    course_qpu_clear_terminal(s);
++}
++
++static void course_qpu_control(CourseQPUState *s, uint32_t cmd)
++{
++    switch (cmd) {
++    case CMD_START:
++        if (s->status != QPU_IDLE) {
++            s->error_code = ERR_BAD_STATE;
++            return;
++        }
++        s->result = 0;
++        s->irq_pending = false;
++        s->error_code = ERR_NONE;
++        if (s->exec_ticks == 0) {
++            s->status = QPU_ERROR;
++            s->error_code = ERR_BAD_DELAY;
++            s->irq_pending = true;
++            course_qpu_update_irq(s);
++            return;
++        }
++        s->status = QPU_BUSY;
++        s->start_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++        timer_mod(s->completion_timer,
++                  s->start_ns + (int64_t)s->exec_ticks * QPU_TICK_NS);
++        return;
++
++    case CMD_ACK:
++        if (s->status != QPU_DONE && s->status != QPU_ERROR) {
++            s->error_code = ERR_BAD_STATE;
++            return;
++        }
++        course_qpu_clear_terminal(s);
++        return;
++
++    case CMD_RESET:
++        if (s->status == QPU_BUSY) {
++            int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++
++            /* RESET before the completion callback suppresses its tick. */
++            s->busy_cycles += course_qpu_busy_ticks(s, now);
++        }
++        course_qpu_clear_job(s);
++        return;
++
++    default:
++        s->error_code = ERR_BAD_COMMAND;
++        return;
++    }
++}
++
++static uint64_t course_qpu_read(void *opaque, hwaddr offset, unsigned size)
++{
++    CourseQPUState *s = opaque;
++
++    if (size != 4 || (offset & 3)) {
++        return 0;
++    }
++
++    switch (offset) {
++    case REG_VERSION:
++        return 0x00010000;
++    case REG_STATUS:
++        return s->status;
++    case REG_JOB_ID:
++        return s->job_id;
++    case REG_EXEC_TICKS:
++        return s->exec_ticks;
++    case REG_SEED:
++        return s->seed;
++    case REG_RESULT:
++        return s->result;
++    case REG_IRQ_STATUS:
++        return s->irq_pending;
++    case REG_ERROR_CODE:
++        return s->error_code;
++    case REG_IRQ_ENABLE:
++        return s->irq_enabled;
++    case REG_BUSY_CYCLES_LO:
++        return (uint32_t)course_qpu_read_cycles(s);
++    case REG_BUSY_CYCLES_HI:
++        return course_qpu_read_cycles(s) >> 32;
++    default:
++        return 0;
++    }
++}
++
++static void course_qpu_write(void *opaque, hwaddr offset, uint64_t value,
++                             unsigned size)
++{
++    CourseQPUState *s = opaque;
++
++    if (size != 4 || (offset & 3)) {
++        s->error_code = ERR_BAD_ACCESS;
++        return;
++    }
++
++    switch (offset) {
++    case REG_CONTROL:
++        course_qpu_control(s, value);
++        return;
++    case REG_IRQ_ENABLE:
++        s->irq_enabled = value & 1;
++        course_qpu_update_irq(s);
++        return;
++    case REG_JOB_ID:
++    case REG_EXEC_TICKS:
++    case REG_SEED:
++        /*
++         * The register bank doubles as the active parameters. The BUSY
++         * and terminal states freeze it until ACK or RESET.
++         */
++        if (s->status != QPU_IDLE) {
++            s->error_code = ERR_BAD_STATE;
++            return;
++        }
++        if (offset == REG_JOB_ID) {
++            s->job_id = value;
++        } else if (offset == REG_EXEC_TICKS) {
++            s->exec_ticks = value;
++        } else {
++            s->seed = value;
++        }
++        return;
++    default:
++        s->error_code = ERR_BAD_ACCESS;
++        return;
++    }
++}
++
++static const MemoryRegionOps course_qpu_ops = {
++    .read = course_qpu_read,
++    .write = course_qpu_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    /* Deliver bad widths and offsets intact for protocol error reporting. */
++    .valid = { .min_access_size = 1, .max_access_size = 8, .unaligned = true },
++    .impl = { .min_access_size = 1, .max_access_size = 8, .unaligned = true },
++};
++
++static void course_qpu_reset(DeviceState *dev)
++{
++    CourseQPUState *s = COURSE_QPU(dev);
++
++    s->busy_cycles = 0;
++    s->irq_enabled = false;
++    course_qpu_clear_job(s);
++}
++
++static void course_qpu_init(Object *obj)
++{
++    CourseQPUState *s = COURSE_QPU(obj);
++    SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
++
++    s->completion_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
++                                       course_qpu_complete, s);
++    memory_region_init_io(&s->mmio, obj, &course_qpu_ops, s,
++                          TYPE_COURSE_QPU, COURSE_QPU_MMIO_SIZE);
++    sysbus_init_mmio(sbd, &s->mmio);
++    sysbus_init_irq(sbd, &s->irq);
++}
++
++static void course_qpu_finalize(Object *obj)
++{
++    CourseQPUState *s = COURSE_QPU(obj);
++
++    timer_del(s->completion_timer);
++    timer_free(s->completion_timer);
++}
++
++static const VMStateDescription vmstate_course_qpu = {
++    .name = TYPE_COURSE_QPU,
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .fields = (VMStateField[]) {
++        VMSTATE_TIMER_PTR(completion_timer, CourseQPUState),
++        VMSTATE_INT64(start_ns, CourseQPUState),
++        VMSTATE_UINT64(busy_cycles, CourseQPUState),
++        VMSTATE_UINT32(status, CourseQPUState),
++        VMSTATE_UINT32(job_id, CourseQPUState),
++        VMSTATE_UINT32(exec_ticks, CourseQPUState),
++        VMSTATE_UINT32(seed, CourseQPUState),
++        VMSTATE_UINT32(result, CourseQPUState),
++        VMSTATE_UINT32(error_code, CourseQPUState),
++        VMSTATE_BOOL(irq_pending, CourseQPUState),
++        VMSTATE_BOOL(irq_enabled, CourseQPUState),
++        /* The PLIC restores its own pending and claimed state. */
++        VMSTATE_BOOL(irq_level, CourseQPUState),
++        VMSTATE_END_OF_LIST()
++    },
++};
++
++static void course_qpu_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++
++    dc->desc = "rCore course QPU job emulator";
++    dc->user_creatable = false;
++    dc->reset = course_qpu_reset;
++    dc->vmsd = &vmstate_course_qpu;
++}
++
++static const TypeInfo course_qpu_type = {
++    .name = TYPE_COURSE_QPU,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(CourseQPUState),
++    .instance_init = course_qpu_init,
++    .instance_finalize = course_qpu_finalize,
++    .class_init = course_qpu_class_init,
++};
++
++static void course_qpu_register_types(void)
++{
++    type_register_static(&course_qpu_type);
++}
++
++type_init(course_qpu_register_types)
+diff --git a/include/hw/riscv/course-qpu.h b/include/hw/riscv/course-qpu.h
+new file mode 100644
+--- /dev/null
++++ b/include/hw/riscv/course-qpu.h
+@@ -0,0 +1,9 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#ifndef HW_RISCV_COURSE_QPU_H
++#define HW_RISCV_COURSE_QPU_H
++
++#define TYPE_COURSE_QPU "course-qpu"
++#define COURSE_QPU_MMIO_SIZE 0x1000
++#define COURSE_QPU_CLOCK_HZ 1000000
++
++#endif
