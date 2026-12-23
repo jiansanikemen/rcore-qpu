@@ -41,9 +41,13 @@ pub fn run_tasks() {
             let idle_task_cx_ptr = processor.get_idle_task_cx_ptr();
             // access coming task TCB exclusively
             let next_task_cx_ptr = task.inner.exclusive_session(|task_inner| {
+                task_inner.res.as_ref()?;
                 task_inner.task_status = TaskStatus::Running;
-                &task_inner.task_cx as *const TaskContext
+                Some(&task_inner.task_cx as *const TaskContext)
             });
+            let Some(next_task_cx_ptr) = next_task_cx_ptr else {
+                continue;
+            };
             processor.current = Some(task);
             // release processor manually
             drop(processor);
@@ -51,7 +55,11 @@ pub fn run_tasks() {
                 __switch(idle_task_cx_ptr, next_task_cx_ptr);
             }
         } else {
-            println!("no tasks available in run_tasks");
+            // Test the run queue with interrupts masked. An enabled pending
+            // interrupt wakes WFI even while the global SIE bit is clear.
+            unsafe { core::arch::asm!("wfi", options(nostack)) };
+            drop(processor);
+            unsafe { riscv::register::sstatus::set_sie() };
         }
     }
 }

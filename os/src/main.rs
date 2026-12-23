@@ -29,6 +29,10 @@ mod lang_items;
 mod logging;
 mod mm;
 mod net;
+mod qpu;
+#[allow(dead_code)]
+#[path = "../../user/src/qpu_abi.rs"]
+mod qpu_abi;
 mod sbi;
 mod sync;
 mod syscall;

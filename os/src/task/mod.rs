@@ -14,7 +14,7 @@ use crate::sbi::shutdown;
 use alloc::{sync::Arc, vec::Vec};
 use lazy_static::*;
 use manager::fetch_task;
-use process::ProcessControlBlock;
+pub(crate) use process::ProcessControlBlock;
 use switch::__switch;
 
 pub use context::TaskContext;
@@ -88,6 +88,7 @@ pub fn exit_current_and_run_next(exit_code: i32) {
                 shutdown(false);
             }
         }
+        crate::qpu::release_owner(&process);
         remove_from_pid2process(pid);
         let mut process_inner = process.inner_exclusive_access();
         // mark this process as a zombie process

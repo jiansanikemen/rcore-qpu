@@ -13,6 +13,8 @@ mod file;
 mod io;
 mod lang_items;
 mod net;
+pub mod qpu;
+mod qpu_abi;
 mod sync;
 mod syscall;
 mod task;

@@ -5,10 +5,16 @@ use fdt::Fdt;
 use log::info;
 
 static CLOCK_FREQ: AtomicUsize = AtomicUsize::new(0);
+static QPU_PRESENT: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
 
 /// Initializes early device information from the flattened device tree.
 pub(crate) fn init(dtb_pa: usize) {
     let fdt = unsafe { Fdt::from_ptr(dtb_pa as *const u32) }.expect("invalid device tree");
+    let qpu_present = fdt
+        .find_node("/soc/qpu@10009000")
+        .and_then(|node| node.compatible())
+        .is_some_and(|compatible| compatible.all().any(|name| name == "rcore,course-qpu"));
+    QPU_PRESENT.store(qpu_present, Ordering::Relaxed);
     let cpus = fdt.root().cpus();
     let clock_freq = cpus
         .common_timebase_frequency()
@@ -16,6 +22,10 @@ pub(crate) fn init(dtb_pa: usize) {
         .expect("missing timebase-frequency in device tree") as usize;
     CLOCK_FREQ.store(clock_freq, Ordering::Relaxed);
     info!("CLOCK_FREQ from device tree: {}", clock_freq);
+}
+
+pub(crate) fn qpu_present() -> bool {
+    QPU_PRESENT.load(Ordering::Relaxed)
 }
 
 /// Returns the number of `mtime` ticks per second.

@@ -4,7 +4,8 @@ pub const MMIO: &[(usize, usize)] = &[
     (0x0010_0000, 0x00_2000), // VIRT_TEST/RTC  in virt machine
     (0x2000000, 0x10000),
     (0xc000000, 0x210000), // VIRT_PLIC in virt machine
-    (0x10000000, 0x9000),  // VIRT_UART0 with GPU  in virt machine
+    (0x10000000, 0x9000),  // VIRT_UART0 with GPU in virt machine
+    (QPU_BASE, 0x1000),
 ];
 
 pub type BlockDeviceImpl = crate::drivers::block::VirtIOBlock;
@@ -12,6 +13,9 @@ pub type CharDeviceImpl = crate::drivers::chardev::NS16550a<VIRT_UART>;
 
 pub const VIRT_PLIC: usize = 0xC00_0000;
 pub const VIRT_UART: usize = 0x1000_0000;
+pub const QPU_BASE: usize = 0x1000_9000;
+pub const QPU_IRQ: usize = 12;
+pub const QPU_HZ: u64 = 1_000_000;
 #[allow(unused)]
 pub const VIRTGPU_XRES: u32 = 1280;
 #[allow(unused)]
@@ -35,15 +39,32 @@ pub fn device_init() {
         plic.enable(hart_id, supervisor, intr_src_id);
         plic.set_priority(intr_src_id, 1);
     }
+    if crate::qpu::init(crate::device_tree::qpu_present()) {
+        plic.set_priority(QPU_IRQ, 1);
+        plic.enable(hart_id, supervisor, QPU_IRQ);
+        log::info!("QPU v0.1 ready at {:#x}, IRQ {}", QPU_BASE, QPU_IRQ);
+    }
     unsafe {
         sie::set_sext();
     }
+}
+
+pub fn qpu_irq_pending() -> bool {
+    let plic = unsafe { PLIC::new(VIRT_PLIC) };
+    plic.pending(QPU_IRQ)
 }
 
 pub fn irq_handler() {
     let mut plic = unsafe { PLIC::new(VIRT_PLIC) };
     let intr_src_id = plic.claim(0, IntrTargetPriority::Supervisor);
     match intr_src_id {
+        0 => return,
+        id if id as usize == QPU_IRQ => {
+            let irq = crate::qpu::read_irq();
+            plic.complete(0, IntrTargetPriority::Supervisor, intr_src_id);
+            crate::qpu::complete_irq(irq);
+            return;
+        }
         5 => KEYBOARD_DEVICE.handle_irq(),
         6 => MOUSE_DEVICE.handle_irq(),
         8 => BLOCK_DEVICE.handle_irq(),

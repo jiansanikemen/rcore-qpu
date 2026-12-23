@@ -106,6 +106,11 @@ impl PLIC {
         let threshold_ptr = self.threshold_ptr_of_hart_with_priority(hart_id, target_priority);
         unsafe { threshold_ptr.read_volatile() & 7 }
     }
+    pub fn pending(&self, intr_source_id: usize) -> bool {
+        assert!(intr_source_id > 0 && intr_source_id <= 132);
+        let register = (self.base_addr + 0x1000 + 4 * (intr_source_id / 32)) as *const u32;
+        unsafe { register.read_volatile() & (1 << (intr_source_id % 32)) != 0 }
+    }
     pub fn claim(&mut self, hart_id: usize, target_priority: IntrTargetPriority) -> u32 {
         let claim_comp_ptr = self.claim_comp_ptr_of_hart_with_priority(hart_id, target_priority);
         unsafe { claim_comp_ptr.read_volatile() }

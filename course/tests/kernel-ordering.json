@@ -1,0 +1,49 @@
+{
+  "config": {
+    "case": "kernel-ordering",
+    "seed": 1,
+    "capacity": 8,
+    "s0": 1000,
+    "start": 0,
+    "end": 500000,
+    "wait_limit": 500000
+  },
+  "jobs": [
+    {
+      "id": 31,
+      "owner": 1,
+      "planned": 0,
+      "kind": "placeholder",
+      "estimated_ticks": 30000,
+      "actual_ticks": 180000,
+      "seed": 745906990
+    },
+    {
+      "id": 32,
+      "owner": 1,
+      "planned": 0,
+      "kind": "long",
+      "estimated_ticks": 20000,
+      "actual_ticks": 1000,
+      "seed": 745906961
+    },
+    {
+      "id": 33,
+      "owner": 1,
+      "planned": 0,
+      "kind": "long",
+      "estimated_ticks": 20000,
+      "actual_ticks": 500,
+      "seed": 745906960
+    },
+    {
+      "id": 34,
+      "owner": 1,
+      "planned": 0,
+      "kind": "short",
+      "estimated_ticks": 500,
+      "actual_ticks": 4000,
+      "seed": 745906963
+    }
+  ]
+}

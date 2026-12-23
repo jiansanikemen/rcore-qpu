@@ -35,6 +35,10 @@ DISASM ?= -x
 
 # Run usertests or usershell
 TEST ?=
+QPU_TEST ?=
+ifeq ($(QPU_TEST), 1)
+	QPU_FEATURE := --features qpu-test
+endif
 
 build: env $(KERNEL_BIN) fs-img 
 
@@ -48,16 +52,30 @@ $(KERNEL_BIN): kernel
 	@$(OBJCOPY) $(KERNEL_ELF) --strip-all -O binary $@
 
 fs-img: $(APPS)
-	@cd ../user && make build TEST=$(TEST)
-	@rm -f $(FS_IMG)
-	@cd ../easy-fs-fuse && cargo run --release -- -s ../user/src/bin/ -t ../user/target/riscv64gc-unknown-none-elf/release/
+	@$(MAKE) -C ../user build TEST=
+	@set -eu; \
+	apps="$(abspath ../user/src/bin)"; \
+	target="$(abspath $(dir $(FS_IMG)))"; \
+	stage=$$(mktemp -d "$$target/fs-stage.XXXXXX"); \
+	trap 'rm -f "$$stage"/*; rmdir "$$stage"' EXIT; \
+	for source in "$$apps"/*.rs; do \
+		name=$${source##*/}; name=$${name%.rs}; \
+		ln -s "$$target/$$name" "$$stage/$$name"; \
+	done; \
+	case "$(TEST)" in \
+		1) ln -sf "$$target/usertests" "$$stage/initproc" ;; \
+		qpu) ln -sf "$$target/qpu_test" "$$stage/initproc" ;; \
+	esac; \
+	cd ../easy-fs-fuse; \
+	cargo run --release -- -s "$$apps/" -t "$$stage/"; \
+	mv "$$stage/fs.img" "$$target/fs.img"
 
 $(APPS):
 
 kernel:
 	@echo Platform: $(BOARD)
 	@cp src/linker-$(BOARD).ld src/linker.ld
-	@cargo build --release
+	@cargo build --release $(QPU_FEATURE)
 	@rm src/linker.ld
 
 clean:
@@ -90,21 +108,21 @@ fdt:
 	@qemu-system-riscv64 -M 128m -machine virt,dumpdtb=virt.out
 	fdtdump virt.out
 
-QEMU_NAME := qemu-system-riscv64
+QEMU_NAME ?= qemu-system-riscv64
 qemu-version-check:
 	@sh scripts/qemu-ver-check.sh $(QEMU_NAME)
 
 run-inner: qemu-version-check build
-	@qemu-system-riscv64 $(QEMU_ARGS)
+	@$(QEMU_NAME) $(QEMU_ARGS)
 
 debug: qemu-version-check build
 	@tmux new-session -d \
-		"qemu-system-riscv64 $(QEMU_ARGS) -s -S" && \
+		"$(QEMU_NAME) $(QEMU_ARGS) -s -S" && \
 		tmux split-window -h "riscv64-unknown-elf-gdb -ex 'file $(KERNEL_ELF)' -ex 'set arch riscv:rv64' -ex 'target remote localhost:1234'" && \
 		tmux -2 attach-session -d
 
 gdbserver: qemu-version-check build
-	@qemu-system-riscv64 $(QEMU_ARGS) -s -S
+	@$(QEMU_NAME) $(QEMU_ARGS) -s -S
 
 gdbclient:
 	@riscv64-unknown-elf-gdb -ex 'file $(KERNEL_ELF)' -ex 'set arch riscv:rv64' -ex 'target remote localhost:1234'
