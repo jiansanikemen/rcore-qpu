@@ -49,3 +49,28 @@ python3 course/experiments/experiment.py analyze course/tests/kernel-ordering.js
 ```
 
 原始串口文件用于核对时间、状态序列和过滤规则。固定测试批次覆盖 FCFS 顺序、SJF 同估时下的接受顺序、actual_ticks 与 estimated_ticks 逆序时的选择、以及超过 aging 阈值的最早任务优先。
+
+## 实测验收记录
+
+Linux 隔离环境使用 Rust 1.100.1、`riscv64gc-unknown-none-elf`、RustSBI 0.3.1 和 QEMU 7.0.0。验收的内核与用户程序来自 `7dc55df`。每次运行使用单 hart，保留 virtio 设备、关闭宿主网络转发。两份 QEMU 二进制 SHA-256 如下。
+
+| QEMU | SHA-256 |
+| --- | --- |
+| 课程补丁 | `012f274d6ab861f8e7d8c675767b0b727f1160bc9be57785d662f691ed207561` |
+| 原版 | `3518b56fdec3a70f25308448c79856dc7b321ef1ed14b4701d3a4fedf2d209d3` |
+
+| 验收 | 结果 | 原始记录 |
+| --- | --- | --- |
+| 课程补丁 QEMU | rCore 识别 MMIO 与 IRQ 12；异步提交、阻塞和 IRQ 唤醒、早完成、权限、跨页与失败复制、代际、额度、退出清理、三种策略和超时恢复通过。宿主和 guest 退出码均为 0 | [qpu.log](../tests/kernel-evidence/qpu.log) |
+| 原版 QEMU | `QPU_ABSENT_OK`，提交返回 `ENODEV`；宿主和 guest 退出码均为 0 | [absent.log](../tests/kernel-evidence/absent.log) |
+| 原版 QEMU 上游回归 | 34 个正常用例和 9 个预期失败用例通过，宿主和 guest 退出码均为 0 | [usertests.log](../tests/kernel-evidence/usertests.log) |
+
+固定轨迹中的四个任务在各策略下均完成及回收。三个日志通过 `experiment.py analyze`，QEMU 设备 BUSY 计数均为 185,500，0.5 秒窗口的利用率为 37.1%。主机 mtime 为 10 MHz、设备为 1 MHz，老化阈值为 500,000 mtime tick，即 50 ms。
+
+| 策略 | 实际派发顺序 | 分析器输入和输出 |
+| --- | --- | --- |
+| FCFS | 31 → 32 → 33 → 34 | [JSONL](../tests/kernel-evidence/fcfs.jsonl) · [统计](../tests/kernel-evidence/fcfs.summary.json) |
+| SJF | 31 → 34 → 32 → 33 | [JSONL](../tests/kernel-evidence/sjf.jsonl) · [统计](../tests/kernel-evidence/sjf.summary.json) |
+| SJF+aging | 31 → 32 → 33 → 34 | [JSONL](../tests/kernel-evidence/aging.jsonl) · [统计](../tests/kernel-evidence/aging.summary.json) |
+
+其中任务 32 和 33 的估时相同，33 的实际执行时间更短，SJF 仍先派发 32。该固定批次验证队列选择和事件格式。样本仅含每种策略一次固定批次，不能支持关于一般负载或统计显著性的结论。超时测试验证真实设备复位与紧随其后的真实 IRQ，QEMU PLIC 会随设备中断线撤销尚未 claim 的挂起，因而该测试没有在复位后独立强制触发迟到 IRQ。实体 FPGA 未用于这些验收。
