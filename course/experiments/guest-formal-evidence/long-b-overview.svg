@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="770" height="310" preserveAspectRatio="xMinYMin meet" viewBox="0 0 770 310" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="770" height="310"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-310)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="24" y="281" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,562) scale(1,-1)">B   Long-window pooled tails</text>
+			<text x="430" y="281" style="font-family: Helvetica; font-size: 10px;fill: rgb(9%,36%,59%); stroke:none;" transform="translate(0,562) scale(1,-1)">FCFS</text>
+			<text x="485" y="281" style="font-family: Helvetica; font-size: 10px;fill: rgb(70%,30%,14%); stroke:none;" transform="translate(0,562) scale(1,-1)">SJF</text>
+			<text x="535" y="281" style="font-family: Helvetica; font-size: 10px;fill: rgb(14%,45%,34%); stroke:none;" transform="translate(0,562) scale(1,-1)">SJF + aging 20 s0</text>
+			<path d="M 57,65 L 344,65 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="46.996" y="62.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,124) scale(1,-1)">0</text>
+			<path d="M 57,97.6 L 344,97.6 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="41.992" y="94.6" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,189) scale(1,-1)">60</text>
+			<path d="M 57,130.2 L 344,130.2 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="36.988" y="127.19999999999999" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,254) scale(1,-1)">120</text>
+			<path d="M 57,162.8 L 344,162.8 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="36.988" y="159.8" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,319) scale(1,-1)">180</text>
+			<path d="M 57,195.4 L 344,195.4 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="36.988" y="192.4" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,384) scale(1,-1)">240</text>
+			<path d="M 57,228 L 344,228 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="36.988" y="225.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,450) scale(1,-1)">300</text>
+			<text x="70.745" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">0.3</text>
+			<text x="149.745" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">0.7</text>
+			<text x="226.243" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">0.95</text>
+			<text x="307.745" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">1.2</text>
+			<polyline points="77 90.3453, 156 119.9144, 235 125.5122, 314 130.9745" style="stroke: rgb(9%,36%,59%); stroke-linecap: butt; stroke-width: 1.6; fill: None; fill-rule: evenodd;"/>
+			<circle cx="77" cy="90.34530466666666" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<circle cx="156" cy="119.91437399999998" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<circle cx="235" cy="125.51222866666666" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<circle cx="314" cy="130.97452166666667" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<polyline points="77 87.81076, 156 124.6658, 235 183.1249, 314 203.7975" style="stroke: rgb(70%,30%,14%); stroke-linecap: butt; stroke-width: 1.6; fill: None; fill-rule: evenodd;"/>
+			<circle cx="77" cy="87.81076333333333" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<circle cx="156" cy="124.66582399999999" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<circle cx="235" cy="183.1248503333333" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<circle cx="314" cy="203.7975426666667" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<polyline points="77 89.28488, 156 119.765, 235 128.8426, 314 132.6831" style="stroke: rgb(14%,45%,34%); stroke-linecap: butt; stroke-width: 1.6; fill: None; fill-rule: evenodd;"/>
+			<circle cx="77" cy="89.284881" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<circle cx="156" cy="119.76501166666667" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<circle cx="235" cy="128.84259033333333" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<circle cx="314" cy="132.68314199999998" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<text x="30" y="248" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">All admitted work: P99 turnaround (ms)</text>
+			<text x="176.71" y="31" style="font-family: Helvetica; font-size: 10px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,62) scale(1,-1)">Target load</text>
+			<path d="M 430,65 L 717,65 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="419.996" y="62.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,124) scale(1,-1)">0</text>
+			<path d="M 430,97.6 L 717,97.6 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="414.992" y="94.6" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,189) scale(1,-1)">60</text>
+			<path d="M 430,130.2 L 717,130.2 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="409.988" y="127.19999999999999" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,254) scale(1,-1)">120</text>
+			<path d="M 430,162.8 L 717,162.8 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="409.988" y="159.8" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,319) scale(1,-1)">180</text>
+			<path d="M 430,195.4 L 717,195.4 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="409.988" y="192.4" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,384) scale(1,-1)">240</text>
+			<path d="M 430,228 L 717,228 Z" style="stroke: rgb(83%,86%,89%); stroke-linecap: butt; stroke-width: 0.65;"/>
+			<text x="409.988" y="225.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,450) scale(1,-1)">300</text>
+			<text x="443.745" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">0.3</text>
+			<text x="522.745" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">0.7</text>
+			<text x="599.243" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">0.95</text>
+			<text x="680.745" y="49" style="font-family: Helvetica; font-size: 9px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,98) scale(1,-1)">1.2</text>
+			<polyline points="450 85.08568, 529 117.9206, 608 122.5051, 687 125.286" style="stroke: rgb(9%,36%,59%); stroke-linecap: butt; stroke-width: 1.6; fill: None; fill-rule: evenodd;"/>
+			<circle cx="450" cy="85.08567500000001" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<circle cx="529" cy="117.92061233333332" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<circle cx="608" cy="122.50509600000001" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<circle cx="687" cy="125.28598466666666" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,36%,59%); fill-rule: evenodd;"/>
+			<polyline points="450 86.71323, 529 141.046, 608 194.3993, 687 203.8849" style="stroke: rgb(70%,30%,14%); stroke-linecap: butt; stroke-width: 1.6; fill: None; fill-rule: evenodd;"/>
+			<circle cx="450" cy="86.71323" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<circle cx="529" cy="141.04602" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<circle cx="608" cy="194.39934300000002" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<circle cx="687" cy="203.88485633333332" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,30%,14%); fill-rule: evenodd;"/>
+			<polyline points="450 85.4935, 529 117.6664, 608 123.6909, 687 128.7953" style="stroke: rgb(14%,45%,34%); stroke-linecap: butt; stroke-width: 1.6; fill: None; fill-rule: evenodd;"/>
+			<circle cx="450" cy="85.493501" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<circle cx="529" cy="117.66644099999999" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<circle cx="608" cy="123.690921" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<circle cx="687" cy="128.79532033333334" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,45%,34%); fill-rule: evenodd;"/>
+			<text x="403" y="248" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Long jobs: P99 queue wait (ms)</text>
+			<text x="549.71" y="31" style="font-family: Helvetica; font-size: 10px;fill: rgb(9%,14%,21%); stroke:none;" transform="translate(0,62) scale(1,-1)">Target load</text>
+		</g>
+	</g>
+</svg>
