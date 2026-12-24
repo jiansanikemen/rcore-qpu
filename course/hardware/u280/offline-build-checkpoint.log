@@ -1,0 +1,78 @@
+2026-12-23T14:26:57Z
+Offline build snapshot; the Vitis link was still running.
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1       7.3T  6.6T  285G  96% /home
+283M	.
+--- Source SHA-256 ---
+3256d8ddc9b4bb3520687e09bd6aa92b01b077261d9aea71001fce18404a770f  course/hardware/u280/build.sh
+650a72cbbaeb15e06ae102a31d05e7d1cb130ef6d51649c9f69b31044fb0f130  course/hardware/u280/package.tcl
+648d81172d649533e4279f702dab1402fbeac92610e0568aa5aa69151585211a  course/hardware/u280/qpu_u280.sv
+ee49d678405d9c1007577545b39351f6c78620b993dc22346507cd4b663bb5d3  course/hardware/u280/smoke.cpp
+e849c98bcaa934074922502ff995534cf33561527723c7b350c4ae4ba732508c  course/rtl/qpu_axi_lite.sv
+2f275f9fb6bff8e0e09793efe1e38313fc26eb89336cdc4a0457675d2743a54c  course/rtl/qpu_regs.sv
+--- Vivado packaging ---
+****** Vivado v2022.2 (64-bit)
+WARNING: [IP_Flow 19-3157] Bus Interface 'ap_rst_n': Bus parameter POLARITY is ACTIVE_LOW but port 'ap_rst_n' is not *resetn - please double check the POLARITY setting.
+WARNING: [IP_Flow 19-3157] Bus Interface 'ap_rst_n': Bus parameter POLARITY is ACTIVE_LOW but port 'ap_rst_n' is not *resetn - please double check the POLARITY setting.
+INFO: [Ipptcl 7-1486] check_integrity: Integrity check passed.
+WARNING: [IP_Flow 19-3157] Bus Interface 'ap_rst_n': Bus parameter POLARITY is ACTIVE_LOW but port 'ap_rst_n' is not *resetn - please double check the POLARITY setting.
+INFO: [Ipptcl 7-1486] check_integrity: Integrity check passed.
+ec3bfea9e47888b9c5e02312e9244eff2ef34a37b23b8d4049a22667d286b4fb  qpu_u280.xo
+a78ebac82a623ba04b0e758371850ee18654e3de772e092a3d3f075e8eeb018b  qpu_u280_smoke
+--- Kernel XML ---
+<?xml version="1.0" encoding="UTF-8"?>
+<root versionMajor="1" versionMinor="9">
+  <kernel name="qpu_u280" language="ip" vlnv="ecnu.edu.cn:course:qpu_u280:1.0" attributes="" preferredWorkGroupSizeMultiple="0" workGroupSize="1" hwControlProtocol="user_managed">
+    <ports>
+      <port name="s_axi_qpu" mode="slave" range="0x1000" dataWidth="32" portType="addressable" base="0x0"/>
+    </ports>
+    <args>
+      <arg name="EXEC_TICKS" addressQualifier="0" id="0" port="s_axi_qpu" size="0x4" offset="0x10" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+      <arg name="SEED" addressQualifier="0" id="1" port="s_axi_qpu" size="0x4" offset="0x14" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+      <arg name="RESULT" addressQualifier="0" id="2" port="s_axi_qpu" size="0x4" offset="0x18" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+      <arg name="IRQ_STATUS" addressQualifier="0" id="3" port="s_axi_qpu" size="0x4" offset="0x1c" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+      <arg name="ERROR_CODE" addressQualifier="0" id="4" port="s_axi_qpu" size="0x4" offset="0x20" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+      <arg name="IRQ_ENABLE" addressQualifier="0" id="5" port="s_axi_qpu" size="0x4" offset="0x24" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+      <arg name="BUSY_LO" addressQualifier="0" id="6" port="s_axi_qpu" size="0x4" offset="0x28" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+      <arg name="BUSY_HI" addressQualifier="0" id="7" port="s_axi_qpu" size="0x4" offset="0x2c" hostOffset="0x0" hostSize="0x4" type="ap_uint&lt;32>"/>
+    </args>
+  </kernel>
+</root>
+--- Wrapper lint ---
+- V e r i l a t i o n   R e p o r t: Verilator 5.037 devel rev v5.036-65-g6db599da4
+- Verilator: Built from 0.063 MB sources in 4 modules, into 0.037 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.021 s (elab=0.002, cvt=0.008, bld=0.000); cpu 0.021 s on 1 threads; alloced 9.672 MB
+--- Compiled XRT host: non-device entry points ---
+Usage: out/qpu_u280_smoke --device <allocated domain:bus:slot.function> --load <qpu_u280.xclbin>
+This loads the named image on the specified device and runs a polling smoke test.
+Usage: out/qpu_u280_smoke --device <allocated domain:bus:slot.function> --load <qpu_u280.xclbin>
+This loads the named image on the specified device and runs a polling smoke test.
+PASS invalid device rejected before XRT initialization
+--- Vitis link ---
+****** v++ v2022.2 (64-bit)
+INFO: [v++ 60-895]   Target platform: /opt/xilinx/platforms/xilinx_u280_gen3x16_xdma_1_202211_1/xilinx_u280_gen3x16_xdma_1_202211_1.xpfm
+INFO: [v++ 60-629] Linking for hardware target
+INFO: [v++ 60-1443] [22:21:01] Run run_link: Step system_link: Started
+INFO: [v++ 60-1441] [22:21:27] Run run_link: Step system_link: Completed
+[22:21:54] Run vpl: Step create_bd: Started
+[22:22:26] Run vpl: Step create_bd: Completed
+[22:22:27] Run vpl: Step generate_target: Started
+[22:23:15] Run vpl: Step generate_target: Completed
+[22:23:51] Run vpl: Step synth: Started
+[22:24:22] Block-level synthesis in progress, 0 of 132 jobs complete, 1 job running.
+[22:24:53] Block-level synthesis in progress, 0 of 132 jobs complete, 1 job running.
+[22:25:23] Block-level synthesis in progress, 1 of 132 jobs complete, 1 job running.
+[22:25:53] Block-level synthesis in progress, 1 of 132 jobs complete, 1 job running.
+[22:26:23] Block-level synthesis in progress, 2 of 132 jobs complete, 1 job running.
+[22:26:53] Block-level synthesis in progress, 2 of 132 jobs complete, 1 job running.
+set_property HDL_ATTRIBUTE.ap_clk.FREQ_HZ {100000000} $qpu_u280_1
+INFO: [OCL_UTIL] parameter general.maxThreads has value 2, set it to 1 for synthesis runs to reduce cpu and memory usage
+INFO: [OCL_UTIL] internal step: launch_runs my_rm_synth_1 -jobs 1
+      3 INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xcu280'
+      2 synth_design completed successfully
+bd_85ad_init_reduce_0.dcp
+ulp_axi_vip_data_0.dcp
+--- Build process ---
+    PID    PGID  NI STAT     ELAPSED COMMAND
+3378488 3378488  15 SNs        06:14 bash
+pid 3378488's current affinity list: 0,1

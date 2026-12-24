@@ -1,0 +1,96 @@
+--- Original build artifacts and board source ---
+0
+2026-12-23T17:54:17Z
+6bb58944165a276f1d7a817caa1598bf3d3802e031a258d3f8b5a184308a7417  qpu_u280.xclbin
+qpu_u280.xo: OK
+qpu_u280.xclbin: OK
+Installed platform: xilinx_u280_gen3x16_xdma_1_202211_1/hw/hw.xsa
+board/1.3/board.xml from hw.xsa matches the byte content of the VPL board file.
+f379e33c683e89bef8bbd7a6902a593b9aef61f0e5aea5d80957facb98478755  link/link/vivado/vpl/.local/hw_platform/board/1.3/board.xml
+2:<board schema_version="2.2" vendor="xilinx.com" name="au280" display_name="Alveo U280 Data Center Accelerator Card" preset_file="preset.xml">
+10:<!-- There are not any power_rails for the u280 -->
+14:  <data_property_group name="SUPPLY_CURRENT_BUDGET">
+16:  <data_property name="VCCINT_IO" value="5"/>
+32:  <data_property name="DESIGN_POWER_BUDGET" value="160"/>
+Installed XSA tcl_hooks/postroute.tcl:
+report_power
+
+--- Original Vivado implementation log ---
+link/link/vivado/vpl/prj/prj.runs/impl_1/runme.log
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+CRITICAL WARNING: [Power 33-427] The calculated current 7.643 A exceeds the Vccint_io supply current budget of 5.000 A.
+| Total On-Chip Power (W)  | 37.348  |
+| Design Power Budget (W)  | 160.000  |
+| Power Budget Margin (W)  | 122.652 (MET) |
+| Confidence Level  | Low  |
+| Simulation Activity File | ---  |
+| Vccint_io  |  0.850 |  7.643 |  6.799 |  0.844 |  NA  |  5.000 | -2.643 (VIOLATED) |
+| I/O nodes activity  | Low  | More than 75% of inputs are missing user specification | Provide missing input activity with simulation results or by editing the "By Resource Type -> I/Os" view  |
+| Internal nodes activity  | Medium  | User specified less than 25% of internal nodes  | Provide missing internal nodes activity with simulation results or by editing the "By Resource Type" views |
+| level0_wrapper  |  27.242 |
+|  blp  |  8.482 |
+|  blp_i  |  8.482 |
+|  ulp  |  18.692 |
+|  hmss_0  |  18.597 |
+|  qpu_u280_1  |  0.006 |
+
+--- HBM power inputs in generated platform IP ---
+link/link/vivado/vpl/prj/prj.gen/my_rm/bd/ulp/ip/ulp_hmss_0_0/bd_0/ip/ip_0/bd_85ad_hbm_inst_0_sim_netlist.v
+PAGEHIT_PERCENT field counts by value: {'75': 2} indices: 00,01
+READ_PERCENT field counts by value: {'40': 32} indices: 00,01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+WRITE_PERCENT field counts by value: {'40': 32} indices: 00,01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+DATARATE_STACK field counts by value: {'1800': 2} indices: 0,1
+  41  Bank Used:  No
+  <connection srcType="core" srcInst="OCL_REGION_0" srcPort="SLR0/interconnect_axilite_user_M01_AXI" dstType="kernel" dstInst="qpu_u280_1" dstPort="s_axi_qpu"/>
+
+--- Read-only replay of preserved impl_1 ---
+Vivado exit status: 0
+Original report: link/link/vivado/vpl/prj/prj.runs/impl_1/runme.log
+Replay directory: audit-power.HCFueX66/
+****** Vivado v2022.2 (64-bit)
+PROJECT_BOARD_PART xilinx.com:au280:part0:1.3
+PROJECT_PART xcu280-fsvh2892-2L-e
+FILE_NAME  string  true  <build-dir>/link/link/vivado/vpl/.local/hw_platform/board/1.3/board.xml
+POWER_REVIEW_DESIGN impl_1
+Command: report_power -hier all -hierarchical_depth 5 -advisory -file <build-dir>/audit-power.HCFueX66/routed-power-advisory.rpt
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+CRITICAL WARNING: [Power 33-427] The calculated current 7.643 A exceeds the Vccint_io supply current budget of 5.000 A.
+report_power: Time (s): cpu = 00:04:16 ; elapsed = 00:01:58 . Memory (MB): peak = 7460.285 ; gain = 553.414 ; free physical = 121268 ; free virtual = 162199
+
+Operating conditions before report:
+Device Grade = extended
+Process Type = typical
+Ambient Temp = 55.0 (C)
+Vccint_io = 0.850 V
+Design Power Budget = 160.000 (W)
+Supply Current Budget: Vccint_io = 5.000 A
+| Total On-Chip Power (W)  | 37.348  |
+| Design Power Budget (W)  | 160.000  |
+| Power Budget Margin (W)  | 122.652 (MET) |
+| Confidence Level  | Low  |
+| Simulation Activity File | ---  |
+| Vccint_io  |  0.850 |  7.643 |  6.799 |  0.844 |  NA  |  5.000 | -2.643 (VIOLATED) |
+| I/O nodes activity  | Low  | More than 75% of inputs are missing user specification | Provide missing input activity with simulation results or by editing the "By Resource Type -> I/Os" view  |
+| Internal nodes activity  | Medium  | User specified less than 25% of internal nodes  | Provide missing internal nodes activity with simulation results or by editing the "By Resource Type" views |
+| Overall confidence level  | Low  |  |  |
+| Confidence Level | Status  | Fanout | Signal Type  | Polarity  | Static Probability | Toggle Rate (%) | Net  |
+
+Selected replayed hierarchy rows (name, estimated dynamic power W):
+ level0_wrapper  :  27.242
+  blp  :  8.482
+  blp_i  :  8.482
+  ulp  :  18.692
+  hmss_0  :  18.597
+  qpu_u280_1  :  0.006
+
+Advisory Reset/Set findings with status Excessive and fanout >=200:
+Low | Excessive Set/Reset/Preset/Clear | fanout=745 | Reset/Set | Active High | static_probability=0.43 | toggle_rate_pct=0.7 | level0_i/blp/blp_i/ss_cmc/inst/microblaze_cmc/U0/MicroBlaze_Core_I/sync_reset
+Low | Excessive Set/Reset/Preset/Clear | fanout=725 | Reset/Set | Active High | static_probability=0.80 | toggle_rate_pct=0.6 | level0_i/blp/blp_i/PLP/ss_ert/inst/ert_microblaze/U0/MicroBlaze_Core_I/sync_reset
+Low | Excessive Set/Reset/Preset/Clear | fanout=624 | Reset/Set | Active Low | static_probability=0.50 | toggle_rate_pct=24.2 | level0_i/blp/blp_i/ss_hif/inst/pcie/inst/sys_rst_n_sync[3]
+Matching advisory rows: 9; with platform BLP hierarchy: 9
+
+QPU pins switching report:
+level0_i/ulp/qpu_u280_1/ap_rst_n:  static probability = 1 (P)  signal rate = 0 (P)  toggle rate = 0 (P)
+level0_i/ulp/qpu_u280_1/ap_clk:  static probability = 0.5 (C)  signal rate = 200 (C)  toggle rate = 200 (C)
+
+Image was not loaded. Replay preserves the original image, project, rail budgets and activity inputs.
