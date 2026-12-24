@@ -1,0 +1,79 @@
+--- Platform feasibility check (UTC) ---
+2026-12-24T03:23:30Z
+Installed Vitis v++ 2022.2 --link --help (clock and memory option excerpts):
+  --clock.freqHz arg  <frequency_in_Hz>:<cu_0>[.<clk_pin_0>][
+  ,<cu_n>[.<clk_pin_n>]] Specify a clock
+  frequency in Hz and a list of
+--
+  --clock.id arg  <reference_ID>:<cu_0>[.<clk_pin_0>][,<c
+  u_n>[.<clk_pin_n>]] Specify a clock
+  reference ID and a list of associated
+--
+  --connectivity.sp arg  <compute_unit_name>.<kernel_interface_n
+  ame>:<sptag> Specify system port
+  mapping for compute unit
+--
+  --connectivity.spalloc.mem_type arg  <sptag>:<type> Specifies the type of
+  the type of the implementing primitive
+  associated with a given sptag.  Default
+--
+  --connectivity.spalloc.sptag arg  <tag> Allocates a memory resource for
+  configuration by connectivity.spalloc.*
+  directives and for use by other
+
+Installed U280 development platform:
+xilinx_u280_gen3x16_xdma_1_202211_1/xilinx_u280_gen3x16_xdma_1_202211_1.xpfm
+No additional .xpfm in the checked Vitis 2022.2 platforms/base_platforms roots; PLATFORM_REPO_PATHS was empty.
+xilinx-u280-gen3x16-xdma-1-202211-1-dev 1-3585755
+xilinx-u280-gen3x16-xdma-base 1-3585717
+
+Installed base partition identity:
+  "interface_uuid" : "fb2b2c5a19ed63593fea95f51fbc8eb9"
+  "logic_uuid" : "283bab8f654d8674968f4da57f7fa5d7"
+  "logic_uuid" : "283bab8f654d8674968f4da57f7fa5d7",
+  UUID (IINTF):  fb2b2c5a19ed63593fea95f51fbc8eb9
+  Platform VBNV:  xilinx_u280_gen3x16_xdma_1_202211_1
+  Default Freq:  300 MHz
+  Default Freq:  500 MHz
+  Default Freq:  100 MHz
+
+--- Read-only comparison of official and generated BD JSON ---
+bd/202211_1_dev.srcs/sources_1/bd/ulp/ulp.bd
+SHA-256: a010845098ff8b0cacd73bdcd969b7dc6f5e0508e0cec0a3365460e8c9db0228
+component: hmss_0 xilinx.com:ip:hbm_memory_subsystem:2.0
+component: ulp_ucs xilinx.com:ip:shell_ucs_subsystem:3.0
+component: qpu_u280_1 (absent)
+net: hmss_0_DRAM_STAT_CATTRIP hmss_0/DRAM_STAT_CATTRIP, ii_level0_wire/ulp_s_irq_hbm_cattrip_00
+net: hmss_0_hbm_mc_init_seq_complete hmss_0/hbm_mc_init_seq_complete, hbm_ddr_concat/In1
+net: ii_level0_wire_ulp_m_aclk_freerun_ref_00 ii_level0_wire/ulp_m_aclk_freerun_ref_00, ulp_ucs/aclk_freerun, hmss_0/hbm_ref_clk, ulp_ucs/aclk_hbm_refclk, proc_sys_reset_freerun_slr0/slowest_sync_clk, proc_sys_reset_freerun_slr1/slowest_sync_clk, proc_sys_reset_freerun_slr2/slowest_sync_clk
+net: ulp_ucs_aclk_hbm ulp_ucs/aclk_hbm, hmss_0/hbm_aclk
+net: ulp_ucs_aclk_kernel_00 ulp_ucs/aclk_kernel_00, SLR0/kernel_clk_1, SLR1/kernel_clk_1, SLR2/kernel_clk_1, proc_sys_reset_kernel_slr0/slowest_sync_clk, proc_sys_reset_kernel_slr1/slowest_sync_clk, proc_sys_reset_kernel_slr2/slowest_sync_clk, axi_data_sc/aclk1, axi_regslice_slr0/aclk, axi_regslice_slr1/aclk, axi_regslice_slr2/aclk, memory_subsystem/aclk
+net: ulp_ucs_aclk_kernel_01 ulp_ucs/aclk_kernel_01, SLR0/kernel_clk_2, SLR1/kernel_clk_2, SLR2/kernel_clk_2, proc_sys_reset_kernel2_slr0/slowest_sync_clk, proc_sys_reset_kernel2_slr1/slowest_sync_clk, proc_sys_reset_kernel2_slr2/slowest_sync_clk
+interface: axi_data_sc_M00_AXI axi_data_sc/M00_AXI, hmss_0/S00_AXI
+interface: ii_level0_wire_ULP_M_AXI_CTRL_MGMT_00 ii_level0_wire/ULP_M_AXI_CTRL_MGMT_00, hmss_0/S_AXI_CTRL
+link/link/vivado/vpl/prj/prj.srcs/my_rm/bd/ulp/ulp.bd
+SHA-256: 4914507aa1b011c15b807fe2ec186147e0f7655adf1534dbebce65558e993660
+component: hmss_0 xilinx.com:ip:hbm_memory_subsystem:2.0
+component: ulp_ucs xilinx.com:ip:shell_ucs_subsystem:3.0
+component: qpu_u280_1 ecnu.edu.cn:course:qpu_u280:1.0
+net: blp_s_aclk_freerun_ref_00_1 blp_s_aclk_freerun_ref_00, ii_level0_wire/blp_s_aclk_freerun_ref_00, qpu_u280_1/ap_clk, SLR0/blp_s_aclk_freerun_ref_00
+net: hmss_0_DRAM_STAT_CATTRIP hmss_0/DRAM_STAT_CATTRIP, ii_level0_wire/ulp_s_irq_hbm_cattrip_00
+net: hmss_0_hbm_mc_init_seq_complete hmss_0/hbm_mc_init_seq_complete, ii_level0_wire/ulp_s_data_memory_calib_complete_00
+net: ii_level0_wire_ulp_m_aclk_freerun_ref_00 ii_level0_wire/ulp_m_aclk_freerun_ref_00, ulp_ucs/aclk_freerun, ulp_ucs/aclk_hbm_refclk, proc_sys_reset_freerun_slr0/slowest_sync_clk, proc_sys_reset_freerun_slr1/slowest_sync_clk, proc_sys_reset_freerun_slr2/slowest_sync_clk, hmss_0/hbm_ref_clk
+net: proc_sys_reset_freerun_slr0_peripheral_aresetn proc_sys_reset_freerun_slr0/peripheral_aresetn, qpu_u280_1/ap_rst_n, SLR0/M01_ARESETN
+net: ulp_ucs_aclk_hbm ulp_ucs/aclk_hbm, hmss_0/hbm_aclk
+net: ulp_ucs_aclk_kernel_00 ulp_ucs/aclk_kernel_00, SLR0/kernel_clk_1, SLR1/kernel_clk_1, SLR2/kernel_clk_1, proc_sys_reset_kernel_slr0/slowest_sync_clk, proc_sys_reset_kernel_slr1/slowest_sync_clk, proc_sys_reset_kernel_slr2/slowest_sync_clk
+net: ulp_ucs_aclk_kernel_01 ulp_ucs/aclk_kernel_01, SLR0/kernel_clk_2, SLR1/kernel_clk_2, SLR2/kernel_clk_2, proc_sys_reset_kernel2_slr0/slowest_sync_clk, proc_sys_reset_kernel2_slr1/slowest_sync_clk, proc_sys_reset_kernel2_slr2/slowest_sync_clk
+interface: SLR0_M01_AXI qpu_u280_1/s_axi_qpu, SLR0/M01_AXI
+interface: axi_vip_data_M_AXI axi_vip_data/M_AXI, hmss_0/S00_AXI
+interface: ii_level0_wire_ULP_M_AXI_CTRL_MGMT_00 ii_level0_wire/ULP_M_AXI_CTRL_MGMT_00, hmss_0/S_AXI_CTRL
+  41  Bank Used:  No
+
+--- Original rail comparison and whole-CU optimistic scale ---
+| Vccint_io  |  0.850 |  7.643 |  6.799 |  0.844 |  NA  |  5.000 | -2.643 (VIOLATED) |
+Reported rail excess power: 2.246550 W
+Entire estimated CU dynamic power (optimistically attributed to that rail): 0.007059 A at 0.850 V
+
+--- Original build artifact integrity ---
+qpu_u280.xo: OK
+qpu_u280.xclbin: OK

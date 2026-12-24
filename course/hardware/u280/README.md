@@ -42,7 +42,7 @@ Vitis 的硬件链接于 2026-12-23 17:54:17 UTC 以状态 0 结束，用时 3 �
 
 [最终构建与 routed 核查日志](linked-build-evidence.log)保存了原始输出摘录和哈希。离线核查 Tcl 和完整报告位于上述服务器目录的 `audit-routed.lfeyAjkq/`。
 
-**当前镜像暂停上板。** Vivado 布线后功耗分析给出 `Vccint_io` 估算电流 7.643 A，超过该报告配置的 5.000 A 预算。分析采用无向量活动估算，工具标示置信度为 Low，并提示高扇出复位信号的活动设置可能影响精度。报告全芯片功耗预算通过，单电源轨超限仍需按对应平台预算和实际活动模型复核。Vitis 生成的实现脚本将 `HDPR-5` 降为警告。重新打开同一 routed checkpoint 后，该规则的严重级别为 Error，单项复查发现 0 处违规。只读复算从官方平台板卡模型确认了原 5 A 预算，并得到相同的 7.643 A。真机验收仍待电源轨核查通过。[电源轨复核及复现步骤](power-review.md)[AMD Vivado 功耗分析的活动输入](https://docs.amd.com/r/2022.2-English/ug907-vivado-power-analysis-optimization/Supported-Inputs)
+**当前镜像暂停上板。** Vivado 布线后功耗分析给出 `Vccint_io` 估算电流 7.643 A，超过该报告配置的 5.000 A 预算。分析采用无向量活动估算，工具标示置信度为 Low，并提示高扇出复位信号的活动设置可能影响精度。报告全芯片功耗预算通过，单电源轨超限仍需按对应平台预算和实际活动模型复核。Vitis 生成的实现脚本将 `HDPR-5` 降为警告。重新打开同一 routed checkpoint 后，该规则的严重级别为 Error，单项复查发现 0 处违规。只读复算从官方平台板卡模型确认了原 5 A 预算，并得到相同的 7.643 A。真机验收仍待电源轨核查通过。[电源轨复核及复现步骤](power-review.md) · [降电流方案筛查](low-power-screen.md)[AMD Vivado 功耗分析的活动输入](https://docs.amd.com/r/2022.2-English/ug907-vivado-power-analysis-optimization/Supported-Inputs)
 
 这些数据来自离线构建和静态分析。实体板卡上的 x86 XRT 轮询、`IRQ_STATUS` 和 ACK 仍待验证，镜像也未提供宿主 PCIe IRQ。课程的 QEMU/rCore PLIC 路径有独立验收记录。[QEMU 验收](../../docs/qemu-validation.md)
 
