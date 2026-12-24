@@ -32,6 +32,8 @@ def summarize(run):
     busy_cycles = run.footer.get("busy_cycles")
     busy_seconds = busy_cycles / header["device_hz"] if busy_cycles is not None else None
     seconds = (end - start) / header["host_hz"]
+    busy_start, busy_end = run.footer.get("busy_window", (start, end))
+    busy_window_seconds = (busy_end - busy_start) / header["host_hz"]
 
     def in_window(time):
         return time is not None and start <= time < end
@@ -99,7 +101,7 @@ def summarize(run):
         config=cfg, clock={key: header[key] for key in ("host_hz", "device_hz", "units_per_tick")},
         environment=header.get("environment"), overflow=run.footer["overflow"],
         window_seconds=seconds, busy_cycles=busy_cycles,
-        utilization=busy_seconds / seconds if busy_seconds is not None else None,
+        utilization=busy_seconds / busy_window_seconds if busy_seconds is not None else None,
         throughput=groups["all"]["completed_in_window"] / seconds,
         throughput_per_tick=groups["all"]["completed_in_window"] / (cfg["end"] - cfg["start"]),
         groups=groups, workload=group("workload"), overhead=overhead,

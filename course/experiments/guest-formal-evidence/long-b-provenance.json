@@ -1,0 +1,106 @@
+{
+  "source_commit": "00118cdabd533865cc05b5d30a2e81b1be837600",
+  "kernel_reference_commit": "66e7428bc82326ce324f84a2ae58842d9c21f4ad",
+  "matrix_evidence_commit": "c0237e8",
+  "qemu_sha256": "012f274d6ab861f8e7d8c675767b0b727f1160bc9be57785d662f691ed207561",
+  "bios_sha256": "31f5d013f81421ed9fd33208dfa1c3796f9d72bd11c0f939566581ac2f3e97d3",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "host_hz": 10000000,
+  "device_hz": 1000000,
+  "seeds": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "boot_order": [
+    "0.95",
+    "0.7",
+    "1.2",
+    "0.3"
+  ],
+  "first_attempt": {
+    "outcome": "allocation failure before first session on each boot",
+    "raw_log_sha256": {
+      "long-b-0.3.serial": "8a437cea84830b4d9ae7297b4ac135b2b57421e1de1edb06afe996ad18a6c02a",
+      "long-b-0.7.serial": "54022e31a97aea1252cbd803c3b93780b8913cc473b40a9a7be1bf183a17d801",
+      "long-b-0.95.serial": "62bec4305a1b82ef758e27167ddfa5ef56f2ab0e3877e5ac273e1241b6f38a2e",
+      "long-b-1.2.serial": "349f1830c4d285bf91734671c1d5dae53a2856f129ec73c90463a86f2aa7d5a2"
+    }
+  },
+  "runs": {
+    "0.95": {
+      "started_at": "2026-12-23T22:21:12+08:00",
+      "ended_at": "2026-12-23T22:26:57+08:00",
+      "elapsed_seconds": 345.34,
+      "user_seconds": 336.58,
+      "sys_seconds": 10.79,
+      "tape_sha256": "fd55af0c716d93c19406fa95d1627ffa3c2d596745e6913f405a2fe488829626",
+      "uncompressed_serial_sha256": "bfc1c96b4a4620dd1edceb41d7fdba87252df17176d8b62b037eb24f109b6b9a",
+      "kernel_bin_sha256": "09c7cf9c94661e2edb4fb92b0dd3cf5e305157fa1529c4ea8f69d3b900920893",
+      "guest_elf_sha256": "1765d3c9dbb733199ba9f107be2e1149e24062c4b4ab3896db6a958b5c03f520",
+      "qemu_exit": 0,
+      "guest_exit": 0,
+      "sessions": 48
+    },
+    "0.7": {
+      "started_at": "2026-12-23T22:26:57+08:00",
+      "ended_at": "2026-12-23T22:33:42+08:00",
+      "elapsed_seconds": 405.2,
+      "user_seconds": 389.62,
+      "sys_seconds": 11.01,
+      "tape_sha256": "28d0b1fd02f61bc3edf187ffecf2bead8e65cd6c9d77cb6f3b7ce5eb6dad7b09",
+      "uncompressed_serial_sha256": "7979502ceba039c11eb2374c210e827be72986c99c5232e8971dbfeb9d15e684",
+      "kernel_bin_sha256": "09c7cf9c94661e2edb4fb92b0dd3cf5e305157fa1529c4ea8f69d3b900920893",
+      "guest_elf_sha256": "1765d3c9dbb733199ba9f107be2e1149e24062c4b4ab3896db6a958b5c03f520",
+      "qemu_exit": 0,
+      "guest_exit": 0,
+      "sessions": 48
+    },
+    "1.2": {
+      "started_at": "2026-12-23T22:33:42+08:00",
+      "ended_at": "2026-12-23T22:38:31+08:00",
+      "elapsed_seconds": 288,
+      "user_seconds": 278.22,
+      "sys_seconds": 10.3,
+      "tape_sha256": "9df166ee13f1ae3671895e26d6cb923f3b3f08d2ba7a353926fcf8d1e4b20ca5",
+      "uncompressed_serial_sha256": "cc38ce0ae1a872ee8f462e99bd2c79ab6794b8ddcfc564e827d02b46412e24d6",
+      "kernel_bin_sha256": "09c7cf9c94661e2edb4fb92b0dd3cf5e305157fa1529c4ea8f69d3b900920893",
+      "guest_elf_sha256": "1765d3c9dbb733199ba9f107be2e1149e24062c4b4ab3896db6a958b5c03f520",
+      "qemu_exit": 0,
+      "guest_exit": 0,
+      "sessions": 48
+    },
+    "0.3": {
+      "started_at": "2026-12-23T22:38:31+08:00",
+      "ended_at": "2026-12-23T22:51:28+08:00",
+      "elapsed_seconds": 777,
+      "user_seconds": 569.7,
+      "sys_seconds": 12.46,
+      "tape_sha256": "b09ca98729d29e337e191ef3561e63ad504df1f8ca01c345db63323725ba9f9c",
+      "uncompressed_serial_sha256": "8de216723c2eb7d93b8e332c1374aa0cb40bb12270f30216418b274666d87c93",
+      "kernel_bin_sha256": "09c7cf9c94661e2edb4fb92b0dd3cf5e305157fa1529c4ea8f69d3b900920893",
+      "guest_elf_sha256": "1765d3c9dbb733199ba9f107be2e1149e24062c4b4ab3896db6a958b5c03f520",
+      "qemu_exit": 0,
+      "guest_exit": 0,
+      "sessions": 48
+    }
+  },
+  "post_run_regression": {
+    "patch_qemu": "QPU_TESTS_PASSED",
+    "original_qemu": "Usertests passed!",
+    "python_unit_tests_passed": 11
+  }
+}

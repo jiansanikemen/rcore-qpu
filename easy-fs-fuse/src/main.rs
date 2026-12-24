@@ -49,6 +49,8 @@ fn easy_fs_pack() -> std::io::Result<()> {
                 .takes_value(true)
                 .help("Executable target dir(with backslash)"),
         )
+        .arg(Arg::with_name("extra").long("extra").takes_value(true)
+             .help("Additional file in the target directory to pack"))
         .get_matches();
     let src_path = matches.value_of("source").unwrap();
     let target_path = matches.value_of("target").unwrap();
@@ -73,7 +75,7 @@ fn easy_fs_pack() -> std::io::Result<()> {
             name_with_ext.strip_suffix(".rs").map(str::to_owned)
         })
         .collect();
-    for app in apps {
+    for app in apps.into_iter().chain(matches.value_of("extra").map(str::to_owned)) {
         // load app data from host file system
         let mut host_file = File::open(format!("{}{}", target_path, app)).unwrap();
         let mut all_data: Vec<u8> = Vec::new();

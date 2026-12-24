@@ -82,6 +82,12 @@ pub fn rust_main(_hart_id: usize, dtb_pa: usize) -> ! {
     let _mouse = MOUSE_DEVICE.clone();
     info!("KERN: init trap");
     trap::init();
+    #[cfg(feature = "qpu-test")]
+    // Permit cycle-independent user pacing with the same mtime clock as the trace.
+    unsafe {
+        core::arch::asm!("csrs scounteren, {time}", time = in(reg) 1usize << 1,
+                        options(nomem, nostack));
+    }
     trap::enable_timer_interrupt();
     timer::set_next_trigger();
     board::device_init();
