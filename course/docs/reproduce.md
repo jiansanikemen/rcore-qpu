@@ -85,17 +85,83 @@ done
 
 该归档输入固定为四任务次序校验。每次复跑还应保留种子、轨迹摘要、运行配置、接收与拒绝事件、结束和溢出状态及设备周期。日志包含构建环境时，答辩展示使用通过标记或标准化事件。
 
-## 4. 已归档的正式负载试跑
+## 4. G4 正式实验的离线复查与复跑
 
-主线集成 `a07cd8a` 包含真实 rCore guest 的开环轨迹回放、归档串口、配对统计与图。以下 Git 命令也适用于仅检出报告分支的同一仓库。完整运行另从包含实验程序的版本进入，按该文档设置隔离工具链与两个 QEMU 二进制路径。
+短矩阵 A–F 包含两次启动，B 80/20 长窗口包含四次启动。分析器按每次启动匹配各自的串口和清单，校验轨迹摘要、策略、设备结果、IRQ、退出标记和排空。原始串口和清单使用 gzip，归档还提供会话表、统计摘要、诊断、种子配对及合池尾部。[设计与结果](../experiments/guest-formal.md) · [短矩阵来源](../experiments/guest-formal-evidence/provenance.json) · [长窗口来源](../experiments/guest-formal-evidence/long-b-provenance.json)
+
+### 4.1 从归档重做统计和图
+
+从仓库根目录执行以下 Bash 命令。Python 3.10+ 的标准库即可完成统计。绘图另需 ReportLab，已有的 SVG 可直接打开。所有新分析文件写到本次新建的临时目录。
 
 ```bash
-git show a07cd8a:course/experiments/guest.md
-git show a07cd8a:course/experiments/guest-evidence/SHA256SUMS
-git show a07cd8a:course/experiments/guest-evidence/pilot-overview.svg > "$run_dir/pilot-overview.svg"
+set -euo pipefail
+formal="$PWD/course/experiments/guest-formal-evidence"
+pilot="$PWD/course/experiments/guest-evidence"
+analysis_dir=$(mktemp -d)
+(cd "$pilot" && sha256sum -c SHA256SUMS)
+(cd "$formal" && sha256sum -c SHA256SUMS)
+
+python3 -B course/experiments/guest_report.py \
+  "$pilot/pilot.serial.gz" "$pilot/pilot-manifest.json.gz" \
+  "$analysis_dir/matrix" --environment qemu-7.0.0-virt-single-hart \
+  --additional "$formal/matrix-610.serial.gz" "$formal/matrix-610-manifest.json.gz"
+
+python3 -B course/experiments/guest_report.py \
+  "$formal/long-b-0.95.serial.gz" "$formal/long-b-0.95-manifest.json.gz" \
+  "$analysis_dir/long-b" --environment qemu-7.0.0-virt-single-hart \
+  --additional "$formal/long-b-0.7.serial.gz" "$formal/long-b-0.7-manifest.json.gz" \
+  --additional "$formal/long-b-1.2.serial.gz" "$formal/long-b-1.2-manifest.json.gz" \
+  --additional "$formal/long-b-0.3.serial.gz" "$formal/long-b-0.3-manifest.json.gz"
 ```
 
-按该版本的说明先生成 `smoke` 与 `pilot` 轨迹与二进制输入，用 `qpu-bench` 模式启动，再用 guest 分析器核对生命周期、BUSY 周期及派发选择并输出 CSV 与配对摘要。当前归档为五种子试跑。正式扩展运行的提交、配置、数据路径与样本量随结果归档。
+短窗口应显示 920 个有效会话，长窗口 192 个，均为 0 溢出。两个目录都生成 `sessions.csv`、`summaries.json`、`diagnostics.json`、`paired.json` 和 `pooled-tails.json`。CSV 比较时统一换行格式。若要单独核对原始串口，使用 `gzip -dc` 解压后检查 SHA-256，与[运行来源](../experiments/guest-formal-evidence/long-b-provenance.json)逐项对应。按同一种子做差看 `paired.json`，按完成任务合池看 `pooled-tails.json`。
+
+```bash
+python3 -B course/experiments/guest_figure.py "$analysis_dir/matrix" "$analysis_dir/matrix.svg"
+python3 -B course/experiments/guest_figure.py "$analysis_dir/long-b" "$analysis_dir/long-b.svg" --long-b
+```
+
+[短窗口图](../experiments/guest-formal-evidence/matrix-overview.svg) · [长窗口图](../experiments/guest-formal-evidence/long-b-overview.svg) · [长窗口会话数据](../experiments/guest-formal-evidence/long-b-sessions.csv)
+
+### 4.2 在 Linux 重新启动 guest
+
+按[第 3 节](#3-linux-上的-qemu-与-guest-完整复跑)准备专用工具链、已缓存的锁定依赖及补丁 QEMU。保留 `tc` 和 `qp` 的绝对路径。短矩阵 guest 使用 `66e7428` 的源码，长窗口使用 `00118cd` 的静态输入缓冲版本。下面将两版源码各展开到一次性目录，当前检出不变。输入生成和分析使用已合入正式结果的 `e11126c` 或包含它的版本。脚本按低优先级串行启动，长窗口原归档的四档合计约 30 分钟。[正式复现来源](../experiments/guest-formal.md#设计和复现) · [guest 构建依赖](../experiments/guest.md#复现)
+
+```bash
+set -euo pipefail
+repo=$PWD
+bench_dir=$(mktemp -d)
+source course/scripts/toolchain-env.sh "$tc"
+export CARGO_NET_OFFLINE=true
+
+for rev in 66e7428 00118cd; do
+    mkdir "$bench_dir/$rev"
+    git archive "$rev" | tar -x -C "$bench_dir/$rev"
+    for package in os user easy-fs-fuse; do
+        cp "$repo/course/docs/toolchain-evidence/$package.lock" "$bench_dir/$rev/$package/Cargo.lock"
+    done
+done
+python3 -B course/experiments/guest_prepare.py "$bench_dir/matrix-15" \
+  --profile pilot --first-seed 1 --seeds 5
+python3 -B course/experiments/guest_prepare.py "$bench_dir/matrix-610" \
+  --profile pilot --first-seed 6 --seeds 5
+for rho in 0.95 0.7 1.2 0.3; do
+    python3 -B course/experiments/guest_prepare.py "$bench_dir/long-b-$rho" \
+      --profile long-b --rho "$rho" --first-seed 11 --seeds 16
+done
+
+for batch in matrix-15 matrix-610; do
+    bash "$bench_dir/66e7428/course/tests/run-qpu-kernel.sh" "$qp" \
+      "$bench_dir/$batch/guest.serial" qpu-bench "$bench_dir/$batch/tape.bin"
+done
+for rho in 0.95 0.7 1.2 0.3; do
+    batch="long-b-$rho"
+    bash "$bench_dir/00118cd/course/tests/run-qpu-kernel.sh" "$qp" \
+      "$bench_dir/$batch/guest.serial" qpu-bench "$bench_dir/$batch/tape.bin"
+done
+```
+
+把第 4.1 节的每个 `.serial.gz` 和 `-manifest.json.gz` 改为本次批次下的 `guest.serial` 和 `manifest.json`，再用新目录运行相同的两次分析。每批的 `guest.serial.build` 保留构建输出，`manifest.json` 和 `tape.bin` 保留输入来源。比较轨迹与已归档配置时可检查 tape 哈希。实际 guest mtime 记录受宿主调度扰动影响，重新启动所得的时间与尾部结果允许变化。分析同份原始串口的结果可按上节校验。
 
 ## 5. RTL 及 AXI4-Lite
 
@@ -107,4 +173,4 @@ Make 目标运行寄存器核心、AXI4-Lite 两层仿真，各使用 Icarus 和
 
 ## 6. 物理硬件的复现前置条件
 
-RISC-V 直连需有 rCore 启动平台、已确定的地址窗、时钟复位、板级约束及 PLIC 路由。x86 PCIe 方案需有获准使用的物理板与镜像、兼容目标平台及带许可的工具、AXI 控制口与通知链路。项目后续协调已确认板卡可用并定位 Vivado/Vitis 2022.2 工具，板级构建和真卡验收记录待归档。两条拓扑的接线与验收要求见[历史部署记录](fpga-hardware.md)。
+RISC-V 直连需有 rCore 启动平台、已确定的地址窗、时钟复位、板级约束及 PLIC 路由。x86 PCIe 方案需有获准使用的物理板与镜像、兼容目标平台及带许可的工具、AXI 控制口与通知链路。已确认可用板与 Vivado/Vitis 2022.2 工具。U280 xclbin 已通过哈希与布线时序核对。离线结果见硬件分支 `2caf154:course/hardware/u280/README.md`。电源轨估算告警待复核，上板暂停。当前 x86 宿主入口通过 XRT 轮询设备挂起位并确认 ACK。RISC-V 直连需独立总线与 PLIC 路由。两条拓扑的接线与验收要求见[历史部署记录](fpga-hardware.md)。

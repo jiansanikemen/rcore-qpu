@@ -5,9 +5,9 @@
 | 阶段 | 当前状态与入口 |
 | --- | --- |
 | G1 内核支持 | 单核 rCore guest 的自测、无设备行为与上游回归已验收。[内核接口与证据](docs/kernel.md) |
-| G2 设备协议 | 真实 QEMU QTest、rCore guest、RTL 与 AXI4-Lite 仿真已有记录。板级综合、部署、实体 FPGA 的 MMIO/IRQ 验收未完成。[协议](protocol/mmio.md) · [QEMU 验证](docs/qemu-validation.md) · [FPGA 接入](docs/fpga-hardware.md) |
+| G2 设备协议 | 真实 QEMU QTest、rCore guest、RTL 与 AXI4-Lite 仿真已有记录。U280 xclbin 已通过哈希与布线时序核对，电源轨估算告警待复核，真板尚未验收。[协议](protocol/mmio.md) · [QEMU 验证](docs/qemu-validation.md) · [FPGA 接入](docs/fpga-hardware.md) |
 | G3 三种策略 | 真实 guest 固定轨迹验证了派发次序、同估时顺序和 aging 阈值行为。[报告第 3 节](docs/report.md#3-正确性与实测证据) |
-| G4 负载与采集 | 参考模型、负载生成、事件转换与分析已有可复查入口。已有真实 QEMU guest 的五种子试跑，正式扩展与最终统计待归档。[参考实验](experiments/README.md) · [报告第 4 节](docs/report.md#4-正式调度实验与分析数据待回填) |
+| G4 负载与采集 | 真实 rCore guest 完成 A–F 十种子短矩阵 920 会话，并完成 B 80/20 四档长窗口 192 会话。四档每策略各有 10,185–12,943 个窗口接纳后完成样本。[正式报告](docs/report.md#4-正式-qemu-guest-调度实验) · [原始数据与图表](experiments/guest-formal.md) |
 
 ## 课程交付入口
 
@@ -24,4 +24,4 @@
 python -B course/experiments/experiment.py analyze course/tests/kernel-ordering.json course/tests/kernel-evidence/sjf.jsonl
 ```
 
-原版基线是 `209476f27359b47cd6534ebb91afc5d01692b429`（本地标签 `rcore-baseline`）。本文档以已合入内核与 AXI 验收的集成提交 `75ac0f78a7228bb3efe794995706fd9df530d3fb` 为证据基点。当前检出提交用 `git rev-parse HEAD` 记录。旧分支验证文档按当时状态保留，跨后端的当前验收状态以[验收矩阵](docs/acceptance.md)为准。
+原版基线是 `209476f27359b47cd6534ebb91afc5d01692b429`（本地标签 `rcore-baseline`）。内核与 AXI 证据基点为 `75ac0f7`，正式 QEMU 负载与归档集成于 `e11126c`。正式数据可按[离线重算入口](docs/reproduce.md#41-从归档重做统计和图)复查。当前检出提交用 `git rev-parse HEAD` 记录。旧分支验证文档按当时状态保留，跨后端的当前验收状态以[验收矩阵](docs/acceptance.md)为准。
