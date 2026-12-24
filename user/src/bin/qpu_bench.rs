@@ -1,9 +1,6 @@
 #![no_std]
 #![no_main]
 
-extern crate alloc;
-
-use alloc::vec::Vec;
 use user_lib::qpu::*;
 use user_lib::{exit, fork, open, println, read, sleep, waitpid, yield_, OpenFlags};
 
@@ -33,7 +30,15 @@ struct Offer {
     seed: u32,
 }
 
-struct Case {
+impl Offer {
+    const EMPTY: Self = Self { planned: 0, owner: 0, estimate: 0, actual: 0, seed: 0 };
+}
+
+// Only the init thread writes this buffer. Forked burst workers receive
+// private address spaces and read their copy of the current session.
+static mut OFFERS: [Offer; MAX_OFFERS as usize] = [const { Offer::EMPTY }; MAX_OFFERS as usize];
+
+struct Case<'a> {
     id: u32,
     owners: u32,
     policy: u32,
@@ -43,11 +48,11 @@ struct Case {
     end: u32,
     batch: bool,
     digest: [u8; 32],
-    offers: Vec<Offer>,
+    offers: &'a [Offer],
 }
 
-impl Case {
-    fn read(tape: &Tape, id: u32) -> Self {
+impl<'a> Case<'a> {
+    fn read(tape: &Tape, id: u32, storage: &'a mut [Offer]) -> Self {
         let count = tape.word();
         let owners = tape.word();
         let policy = tape.word();
@@ -59,9 +64,9 @@ impl Case {
         let digest = tape.bytes();
         assert!(count <= MAX_OFFERS && (1..=MAX_OWNERS).contains(&owners) && start < end);
         assert!(!batch || owners == 1);
-        let mut offers = Vec::with_capacity(count as usize);
-        for _ in 0..count {
-            let offer = Offer {
+        let offers = &mut storage[..count as usize];
+        for offer in offers.iter_mut() {
+            *offer = Offer {
                 planned: tape.word(),
                 owner: tape.word(),
                 estimate: tape.word(),
@@ -70,7 +75,6 @@ impl Case {
             };
             assert!(offer.planned < end && (1..=owners).contains(&offer.owner));
             assert!(owners == 1 || offer.planned == 0, "multiple owners require a burst");
-            offers.push(offer);
         }
         Self { id, owners, policy, threshold, capacity, start, end, batch, digest, offers }
     }
@@ -164,7 +168,7 @@ fn await_shared(target: u64) {
     }
 }
 
-fn single(case: &Case, initial: DeviceInfo, origin: u64, scale: u64) -> (u32, DeviceInfo, DeviceInfo) {
+fn single(case: &Case<'_>, initial: DeviceInfo, origin: u64, scale: u64) -> (u32, DeviceInfo, DeviceInfo) {
     let start = origin + u64::from(case.start) * scale;
     let end = origin + u64::from(case.end) * scale;
     let mut first = (case.start == 0).then_some(initial);
@@ -195,7 +199,7 @@ fn single(case: &Case, initial: DeviceInfo, origin: u64, scale: u64) -> (u32, De
     (attempts, first, last)
 }
 
-fn worker(case: &Case, owner: u32, origin: u64, end: u64) -> ! {
+fn worker(case: &Case<'_>, owner: u32, origin: u64, end: u64) -> ! {
     let mut pending = Pending::new();
     let mut attempts = 0;
     await_shared(origin);
@@ -209,7 +213,7 @@ fn worker(case: &Case, owner: u32, origin: u64, end: u64) -> ! {
     exit(attempts);
 }
 
-fn burst(case: &Case, origin: u64, scale: u64) -> (u32, DeviceInfo) {
+fn burst(case: &Case<'_>, origin: u64, scale: u64) -> (u32, DeviceInfo) {
     assert_eq!(case.start, 0);
     let end = origin + u64::from(case.end) * scale;
     let mut children = [0; MAX_OWNERS as usize];
@@ -234,7 +238,7 @@ fn burst(case: &Case, origin: u64, scale: u64) -> (u32, DeviceInfo) {
     (attempts, last)
 }
 
-fn replay(case: &Case, status: DeviceInfo) {
+fn replay(case: &Case<'_>, status: DeviceInfo) {
     let scale = status.host_hz / status.device_hz;
     let threshold = u64::from(case.threshold) * scale;
     qpu_configure(case.policy, threshold, case.capacity as usize).unwrap();
@@ -287,8 +291,10 @@ fn main() -> i32 {
     let tape = Tape(fd as usize);
     assert_eq!(tape.word(), TAPE_MAGIC);
     let cases = tape.word();
+    // SAFETY: this init thread exclusively owns the buffer for the full replay.
+    let storage = unsafe { &mut *core::ptr::addr_of_mut!(OFFERS) };
     for id in 1..=cases {
-        replay(&Case::read(&tape, id), status);
+        replay(&Case::read(&tape, id, storage), status);
     }
     assert_eq!(read(tape.0, &mut [0]), 0, "unexpected trailing workload data");
     println!("QPB_PASSED {}", cases);

@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import mean
 
 from reportlab.graphics import renderSVG
-from reportlab.graphics.shapes import Circle, Drawing, Line, String
+from reportlab.graphics.shapes import Circle, Drawing, Line, PolyLine, String
 from reportlab.lib.colors import HexColor
 
 from experiment import read_json
@@ -16,6 +16,7 @@ INK = HexColor("#182536")
 GRID = HexColor("#d4dce5")
 BLUE = HexColor("#175d97")
 ORANGE = HexColor("#b54e24")
+GREEN = HexColor("#247458")
 
 
 def text(drawing, x, y, value, size=10, color=INK, anchor="start", bold=False):
@@ -105,9 +106,48 @@ def draw(analysis, output):
     output.write_text(renderSVG.drawToString(figure), encoding="utf-8", newline="\n")
 
 
+def long_tail_panel(drawing, tails, group, metric, left, title):
+    labels = (("fcfs", BLUE), ("sjf", ORANGE), ("aging-204800", GREEN))
+    rows = {}
+    for policy, _ in labels:
+        rows[policy] = sorted((row["config"]["rho"], row["groups"][group][metric]["p99"] / 1000)
+                              for row in tails if row["policy"] == policy)
+    ymax = max(50, 50 * ceil(max(v for row in rows.values() for _, v in row) / 50))
+    x_positions = {rho: left + 55 + 79 * i for i, (rho, _) in enumerate(rows["fcfs"])}
+    bottom, top = 65, 228
+    for i in range(6):
+        y = bottom + (top - bottom) * i / 5
+        drawing.add(Line(left + 35, y, left + 322, y, strokeColor=GRID, strokeWidth=0.65))
+        text(drawing, left + 30, y - 3, f"{ymax * i / 5:g}", 9, anchor="end")
+    for rho, x in x_positions.items():
+        text(drawing, x, bottom - 16, f"{rho:g}", 9, anchor="middle")
+    for policy, color in labels:
+        points = [(x_positions[rho], bottom + (top - bottom) * value / ymax)
+                  for rho, value in rows[policy]]
+        drawing.add(PolyLine(points, strokeColor=color, strokeWidth=1.6))
+        for x, y in points:
+            drawing.add(Circle(x, y, 3, strokeColor=None, fillColor=color))
+    text(drawing, left + 8, 248, title, 13, bold=True)
+    text(drawing, left + 180, 31, "Target load", anchor="middle")
+
+
+def draw_long_b(analysis, output):
+    tails = read_json(analysis / "pooled-tails.json")
+    drawing = Drawing(770, 310)
+    text(drawing, 24, 281, "B   Long-window pooled tails", 15, bold=True)
+    text(drawing, 430, 281, "FCFS", 10, BLUE)
+    text(drawing, 485, 281, "SJF", 10, ORANGE)
+    text(drawing, 535, 281, "SJF + aging 20 s0", 10, GREEN)
+    long_tail_panel(drawing, tails, "workload", "turnaround", 22, "All admitted work: P99 turnaround (ms)")
+    long_tail_panel(drawing, tails, "long", "wait", 395, "Long jobs: P99 queue wait (ms)")
+    output.write_text(renderSVG.drawToString(drawing), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("analysis", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--long-b", action="store_true")
     args = parser.parse_args()
-    draw(args.analysis, args.output)
+    plot = draw_long_b if args.long_b else draw
+    plot(args.analysis, args.output)

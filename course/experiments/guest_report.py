@@ -2,7 +2,7 @@
 """Validate real guest serial replay and summarize measured policy pairs."""
 
 from argparse import ArgumentParser
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import gzip
 import json
@@ -17,6 +17,19 @@ from model import Job, Trace, require
 U64_MASK = (1 << 64) - 1
 
 
+def open_serial(path):
+    if path.suffix == ".gz":
+        return gzip.open(path, "rt", encoding="utf-8", errors="replace")
+    return path.open(encoding="utf-8", errors="replace")
+
+
+def read_manifest(path):
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8-sig") as stream:
+            return json.load(stream)
+    return read_json(path)
+
+
 def serial_rows(stream):
     for line in stream:
         fields = line.strip().split()
@@ -24,13 +37,13 @@ def serial_rows(stream):
             yield fields[0], fields[1:]
 
 
-def reports(raw, manifest, environment, out):
+def reports(raw, manifest, environment, out, pool=None):
     traces = {}
     for row in manifest["traces"]:
         trace = Trace(row["config"], [Job(**job) for job in row["jobs"]])
         traces[trace.digest()] = trace
 
-    with raw.open(encoding="utf-8", errors="replace") as stream:
+    with open_serial(raw) as stream:
         serial = serial_rows(stream)
 
         def take(key):
@@ -113,6 +126,8 @@ def reports(raw, manifest, environment, out):
             summary = summarize(run)
             summary["clean"] = summary["clean"] and planned_ids == admitted_ids and resets == 0
             summary["guest"] = diagnostic
+            if pool is not None:
+                pool.add(run)
             with gzip.open(out / f"{session_id:04}.jsonl.gz", "wt", encoding="utf-8") as output:
                 for event in events:
                     print(json.dumps(event, separators=(",", ":")), file=output)
@@ -120,14 +135,58 @@ def reports(raw, manifest, environment, out):
 
         require(take("QPB_PASSED") == [str(len(manifest["sessions"]))], "incomplete replay")
         require(next(serial, None) is None, "unexpected extra benchmark output")
-        require(any("Idle process exit with exit_code 0" in line for line in
-                    raw.read_text(encoding="utf-8", errors="replace").splitlines()),
-                "guest did not exit successfully")
+        with open_serial(raw) as exit_stream:
+            require(any("Idle process exit with exit_code 0" in line for line in exit_stream),
+                    "guest did not exit successfully")
+
+
+class PooledTails:
+    """Empirical tails of completed measurement-window arrivals across seeds."""
+
+    def __init__(self):
+        self.values = defaultdict(lambda: defaultdict(list))
+        self.seeds = defaultdict(set)
+
+    def add(self, run):
+        cfg = run.trace.config
+        start = run.host_tick(cfg["start"])
+        end = run.host_tick(cfg["end"])
+        scale = run.header["units_per_tick"]
+        context = dict(config={k: v for k, v in cfg.items() if k != "seed"},
+                       source=run.header["source"], policy=run.policy.label,
+                       clock={k: run.header[k] for k in ("host_hz", "device_hz", "units_per_tick")},
+                       environment=run.header.get("environment"))
+        key = json.dumps(context, sort_keys=True)
+        self.seeds[key].add(cfg["seed"])
+        values = self.values[key]
+        for row in run.observations.values():
+            if (row.job.kind == "placeholder" or row.outcome != "complete" or
+                    not start <= row.arrival < end):
+                continue
+            wait = (row.dispatch - row.arrival) / scale
+            turnaround = (row.terminal - row.arrival) / scale
+            user_latency = (row.reaped - row.arrival) / scale
+            for group in ("workload", row.job.kind):
+                values[group, "wait"].append(wait)
+                values[group, "turnaround"].append(turnaround)
+                values[group, "user_latency"].append(user_latency)
+                values[group, "slowdown"].append(turnaround / row.job.actual_ticks)
+
+    def summarize(self):
+        result = []
+        for key, values in sorted(self.values.items()):
+            groups = defaultdict(dict)
+            for (group, metric), samples in values.items():
+                groups[group][metric] = distribution(samples)
+            result.append(dict(**json.loads(key), seeds=sorted(self.seeds[key]), groups=groups))
+        return result
 
 
 def table_row(summary):
     cfg = summary["config"]
     data = dict(session=summary["guest"]["session"], policy=summary["policy"], clean=summary["clean"])
+    if "boot" in summary["guest"]:
+        data["boot"] = summary["guest"]["boot"]
     for key in ("case", "seed", "rho", "long_pct", "error", "owners", "burst", "divisor"):
         data[key] = cfg[key]
     for key in ("throughput", "utilization", "busy_cycles"):
@@ -148,14 +207,31 @@ def table_row(summary):
     return data
 
 
-def analyze(raw, manifest, out, environment):
+def analyze(raw, manifest, out, environment, additional=()):
     out.mkdir(parents=True, exist_ok=False)
-    results = list(reports(raw, read_json(manifest), environment, out))
+    results = []
+    pool = PooledTails()
+    sessions = set()
+    for index, (capture, input_manifest) in enumerate([(raw, manifest), *additional], 1):
+        loaded = read_manifest(input_manifest)
+        for session in loaded["sessions"]:
+            key = (session["trace"], session["policy"], session["threshold"])
+            require(key not in sessions, "repeated trace and policy in analysis inputs")
+            sessions.add(key)
+        output = out
+        if additional:
+            output = out / f"boot-{index:02}"
+            output.mkdir()
+        for summary, diagnostic in reports(capture, loaded, environment, output, pool):
+            if additional:
+                diagnostic["boot"] = index
+            results.append((summary, diagnostic))
     summaries = [row for row, _ in results if row is not None]
     diagnostics = [diagnostic for _, diagnostic in results]
     write_json(out / "diagnostics.json", diagnostics)
     write_json(out / "summaries.json", summaries)
     write_json(out / "paired.json", pair(summaries))
+    write_json(out / "pooled-tails.json", pool.summarize())
     if summaries:
         first = table_row(summaries[0])
         with (out / "sessions.csv").open("x", newline="", encoding="utf-8") as output:
@@ -171,5 +247,7 @@ if __name__ == "__main__":
     parser.add_argument("manifest", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--environment", required=True)
+    parser.add_argument("--additional", action="append", nargs=2, type=Path, default=[],
+                        metavar=("RAW", "MANIFEST"))
     args = parser.parse_args()
-    analyze(args.raw, args.manifest, args.out, args.environment)
+    analyze(args.raw, args.manifest, args.out, args.environment, args.additional)
