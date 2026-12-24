@@ -62,4 +62,4 @@ START → BUSY / remaining 递减 → DONE / pending=1 / IRQ=高
 
 ## 5. 验收边界
 
-以[验收矩阵](acceptance.md)收尾。原版 QEMU 有两次完整的原版 rCore 回归记录，修改后内核也通过原版 QEMU 的无设备和回归测试。QEMU 设备验证、rCore guest 及 RTL 仿真均有可追溯日志。U280 的 xclbin 已通过哈希与布线时序核对，电源轨估算告警待复核，真板测试未验收。展示时分别指出 QEMU guest 通过 PLIC 中断唤醒、RTL 在仿真中观察 IRQ 电平、U280 封装由 x86 宿主通过 PCIe/XRT 轮询设备挂起位并 ACK。直接由 RISC-V 执行实际 MMIO 并将 IRQ 送达 rCore，仍需独立平台。项目执行的是可配置时延和确定性结果的 QPU 行为模型。[原始回归汇总](toolchain.md) · [上板前置条件](fpga-hardware.md)
+以[验收矩阵](acceptance.md)收尾。原版 QEMU 有两次完整的原版 rCore 回归记录，修改后内核也通过原版 QEMU 的无设备和回归测试。QEMU 设备验证、rCore guest 及 RTL 仿真均有可追溯日志。U280 xclbin 已完成离线构建和时序核查。指出全芯片估算 37.348 W 低于总预算，原板卡模型的 Vccint_io 仍由 7.643 A 超出 5.000 A 预算，所以现场演示使用 QEMU 和 RTL。实体卡没有加载镜像，也没有运行真机 XRT smoke。QEMU guest 已验证 PLIC 中断唤醒，RTL 可在仿真中展示 IRQ 电平。U280 镜像的后续 x86 验收计划使用 PCIe/XRT 轮询和 ACK，由实际 RISC-V 执行 MMIO 并将 IRQ 送达 rCore 的路径仍需独立平台。项目执行的是可配置时延和确定性结果的 QPU 行为模型。[原始回归汇总](toolchain.md) · [U280 离线结果](../hardware/u280/README.md#离线构建结果) · [电源轨复核](../hardware/u280/power-review.md)

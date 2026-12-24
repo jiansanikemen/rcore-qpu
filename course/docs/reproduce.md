@@ -171,6 +171,16 @@ nice -n 15 make -j1 -C course/rtl lint test
 
 Make 目标运行寄存器核心、AXI4-Lite 两层仿真，各使用 Icarus 和 Verilator。实际工具配置、已有结果及两个层级的错值负控制详见[寄存器验收](rtl-validation.md)和[AXI 验收](fpga-hardware.md#复现与验收)。VCD 输出至 `course/rtl/build/`，可用 GTKWave 离线查看。若未安装仿真器，可直接打开归档[寄存器波形](../rtl/evidence/iverilog.vcd)和[AXI 波形](../rtl/evidence/axi-verilator.vcd)。
 
-## 6. 物理硬件的复现前置条件
+## 6. U280 离线构建与物理验收边界
 
-RISC-V 直连需有 rCore 启动平台、已确定的地址窗、时钟复位、板级约束及 PLIC 路由。x86 PCIe 方案需有获准使用的物理板与镜像、兼容目标平台及带许可的工具、AXI 控制口与通知链路。已确认可用板与 Vivado/Vitis 2022.2 工具。U280 xclbin 已通过哈希与布线时序核对。离线结果见硬件分支 `2caf154:course/hardware/u280/README.md`。电源轨估算告警待复核，上板暂停。当前 x86 宿主入口通过 XRT 轮询设备挂起位并确认 ACK。RISC-V 直连需独立总线与 PLIC 路由。两条拓扑的接线与验收要求见[历史部署记录](fpga-hardware.md)。
+[U280 构建说明](../hardware/u280/README.md#离线构建)从仓库根目录提供 Vivado/Vitis 2022.2 与 XRT 2.14 环境中的独立构建命令。构建依次执行 `package`、`host`、`link`，分别留存 XO、宿主测试程序和 xclbin。XRT 程序的 `--help` 可以在无设备条件下检查入口。Vitis 链接产生 `xclbin.info`、`SHA256SUMS` 和实现报告。仓库中的[摘要证据](../hardware/u280/linked-build-evidence.log)可在本地复查，生成的 xclbin 与完整报告保存在授权的服务器构建目录。
+
+复验已保存的产物时，将环境变量 `out` 指向该次构建的输出目录，再执行以下命令。
+
+```bash
+(cd "$out" && sha256sum -c SHA256SUMS)
+```
+
+电源轨复算使用原 routed checkpoint 和原 `board.xml`，由 `review-power.tcl` 把新的报告写入独立目录。可按[复核命令](../hardware/u280/power-review.md#复现与后续)重做离线分析。复算记录的 `Vccint_io` 为 7.643 A，原预算 5.000 A，因此上板暂停。平台管理员需核对板卡与 shell，使用同平台可信活动或参考功耗报告复核原预算，确认通过并获准后才执行真机程序。[复算日志](../hardware/u280/power-review-evidence.log)
+
+后续的 x86 U280 验收应检查真实 PCIe/XRT 的 MMIO、设备挂起位轮询、结果与 ACK。当前镜像未连接宿主 PCIe IRQ。RISC-V 直连需另备能够启动 rCore 的硬件、地址窗、时钟复位、约束及实际 PLIC 路由。目前尚未对实体卡加载镜像或执行真机 XRT smoke。[平台与路线](fpga-hardware.md)

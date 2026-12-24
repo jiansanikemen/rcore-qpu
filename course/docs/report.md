@@ -128,10 +128,21 @@ SJF 较 FCFS 多接纳 970 项，平均等待差 +0.16 ms 的种子级区间跨�
 
 ## 5. FPGA 集成与边界
 
-已完成平台中立寄存器 RTL、AXI4-Lite 从端、测试平台和仿真波形。服务器早期清点确认 x86_64 U280 PCIe/XRT 平台，首次查找未定位 Vivado/Vitis。项目协调后续确认实验板可用，XRT 只读状态显示板卡就绪且空闲，已确认 Vivado、Vitis、Vitis HLS 2022.2 和 XRT 可用。U280 的 xclbin 已完成离线构建并核验哈希，布线报告显示满足用户指定的时序约束。硬件分支 `2caf154:course/hardware/u280/linked-build-evidence.log` 记录了电源轨估算告警，当前上板暂停，真板运行证据尚缺。实体 FPGA 的寄存器访问、rCore 中断唤醒及调度负载分别验收。[部署核查与接口](fpga-hardware.md)
+共享 RTL 寄存器核心和 AXI4-Lite 从端已通过两套模拟器验收。另在 Vivado/Vitis 2022.2 上完成 Alveo U280 的离线构建，仓库保留封装、构建脚本、宿主测试源码和报告摘录，原 xclbin 与完整工具输出保留在服务器构建目录。[共享 AXI 仿真](../rtl/evidence/axi-simulation.log) · [U280 构建与复现](../hardware/u280/README.md) · [链接与布线证据](../hardware/u280/linked-build-evidence.log)
 
-- **RISC-V 直连。** 需要能启动 rCore 的 RISC-V SoC 或软核，明确 CPU 可见地址窗、互连、时钟及复位、必要的跨域处理、电平 IRQ 到 PLIC 的映射及 DTB/板级配置。用真实总线和串口记录核对 START、IRQ、claim、ACK、complete、唤醒、回收。
-- **x86 PCIe/XRT。** 当前 U280 封装通过 x86 Linux 上的 XRT 读写 AXI4-Lite 寄存器，宿主轮询设备内部挂起位，读取结果后写 ACK。该镜像的 PCIe 宿主中断路径未连接。实体 FPGA 轮询的宿主可见时间与 QEMU guest 的 PLIC 路径分别解释。QEMU 的虚拟地址和 PLIC 源属于虚拟机配置。
+| U280 离线核查 | 结果 |
+| --- | --- |
+| xclbin 产物 | 45,676,060 字节，SHA-256 `6bb58944165a276f1d7a817caa1598bf3d3802e031a258d3f8b5a184308a7417` |
+| 全设计布线 | WNS +0.016 ns，WHS +0.006 ns，布线错误 0 |
+| QPU CU | 布线后 100 MHz 时钟，每 100 拍生成一次逻辑 tick，对应 1 MHz。323 LUT、322 FF、0 BRAM、0 DSP |
+| DRC 单项 | 重新打开同一 routed checkpoint，独立检查 HDPR-5，严重级别 Error，发现 0 处违规 |
+
+**电源轨仍有超限。** 原工程使用的 U280 官方平台 `board.xml` 将 0.85 V 的 `Vccint_io` 预算设为 5.000 A。独立只读复算得到 7.643 A，其中动态 6.799 A、静态 0.844 A，裕量 −2.643 A。全芯片估算为 37.348 W，满足 160 W 总预算，单轨超限仍成立。当前无向量估算置信度为 Low。层级动态功耗显示平台 HBM 18.597 W、课程 QPU CU 约 6 mW，9 条高扇出复位或置位告警位于平台。报告缺少层级与电源轨的交叉分解，无法把单轨超限归于某个模块。[复核说明](../hardware/u280/power-review.md) · [独立复算日志](../hardware/u280/power-review-evidence.log)
+
+**实体卡验收状态。** 项目没有向板卡加载镜像，也未运行真机 XRT smoke。真机测试暂停，需由平台管理员核对板卡与 shell 配置的电源轨映射，提供同平台、同 HBM 配置的参考报告或可信活动数据，并在原 5 A 预算下确认通过后再进行获准的测试。按 Proposal 允许的交付边界，本次保留 QEMU guest、RTL 仿真和 U280 离线构建成果，实体 FPGA 端到端和上板性能未验证。[电源轨与上板条件](../hardware/u280/power-review.md#复现与后续)
+
+- **x86 PCIe/XRT 路径。** U280 镜像提供 user-managed AXI4-Lite 控制口，宿主测试程序设计为通过 XRT 读写寄存器、轮询设备内部 `IRQ_STATUS`、读取结果并写 ACK。该镜像没有连接宿主 PCIe IRQ。获准后的真板测试目标包括真实寄存器访问、挂起、结果、ACK 和计数。轮询的宿主可见时间需独立报告。[U280 接口](../hardware/u280/README.md) · [宿主测试源码](../hardware/u280/smoke.cpp)
+- **RISC-V 直连路径。** 仍需要能启动 rCore 的 RISC-V SoC 或软核，以及对应的地址窗、互连、时钟和复位、必要的跨域处理、DTB/板级配置和实际 PLIC 路由。真机端到端应记录 START、IRQ、claim、ACK、complete、进程唤醒及回收。QEMU 单 hart `virt` 的地址和中断源来自虚拟平台。[部署拓扑](fpga-hardware.md) · [QEMU 的已验收 PLIC 路径](kernel.md)
 
 ## 6. 交付与复现
 

@@ -5,7 +5,7 @@
 | 阶段 | 当前状态与入口 |
 | --- | --- |
 | G1 内核支持 | 单核 rCore guest 的自测、无设备行为与上游回归已验收。[内核接口与证据](docs/kernel.md) |
-| G2 设备协议 | 真实 QEMU QTest、rCore guest、RTL 与 AXI4-Lite 仿真已有记录。U280 xclbin 已通过哈希与布线时序核对，电源轨估算告警待复核，真板尚未验收。[协议](protocol/mmio.md) · [QEMU 验证](docs/qemu-validation.md) · [FPGA 接入](docs/fpga-hardware.md) |
+| G2 设备协议 | 真实 QEMU QTest、rCore guest、RTL 与 AXI4-Lite 仿真已有记录。U280 完成 xclbin 离线构建及布线核查。原板卡模型的电源轨估算超限，上板暂停，实体 MMIO/IRQ 尚未验收。[协议](protocol/mmio.md) · [QEMU 验证](docs/qemu-validation.md) · [U280 构建证据](hardware/u280/README.md#离线构建结果) · [电源轨复核](hardware/u280/power-review.md) |
 | G3 三种策略 | 真实 guest 固定轨迹验证了派发次序、同估时顺序和 aging 阈值行为。[报告第 3 节](docs/report.md#3-正确性与实测证据) |
 | G4 负载与采集 | 真实 rCore guest 完成 A–F 十种子短矩阵 920 会话，并完成 B 80/20 四档长窗口 192 会话。四档每策略各有 10,185–12,943 个窗口接纳后完成样本。[正式报告](docs/report.md#4-正式-qemu-guest-调度实验) · [原始数据与图表](experiments/guest-formal.md) |
 
